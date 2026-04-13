@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bluum Peptides — React Rebuild Project Plan</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f5f4;
+    --color-background-tertiary: #eeede8;
+    --color-text-primary: #1a1a19;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.25);
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-tertiary);
+    color: var(--color-text-primary);
+    padding: 2rem;
+    min-height: 100vh;
+  }
+  .wrapper { max-width: 860px; margin: 0 auto; }
+  .header { margin-bottom: 1.5rem; }
+  .header h1 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+  .header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .nav button {
+    font-size: 13px; padding: 6px 14px; border-radius: 20px;
+    border: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-primary);
+    color: var(--color-text-secondary); cursor: pointer;
+    font-family: var(--font-sans); transition: all 0.15s;
+  }
+  .nav button.active { background: #26215C; color: #EEEDFE; border-color: #26215C; }
+  .section { display: none; }
+  .section.active { display: block; }
+  h3 { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 10px; }
+  h4 { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 10px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .badge {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 20px; font-weight: 500; margin-right: 4px; margin-bottom: 4px;
+  }
+  .badge-purple { background: #EEEDFE; color: #3C3489; }
+  .badge-teal   { background: #E1F5EE; color: #085041; }
+  .badge-amber  { background: #FAEEDA; color: #633806; }
+  .badge-coral  { background: #FAECE7; color: #712B13; }
+  .badge-blue   { background: #E6F1FB; color: #0C447C; }
+  .badge-green  { background: #EAF3DE; color: #27500A; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .row .card { margin-bottom: 0; flex: 1; }
+  p { font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 6px; }
+  ul { list-style: none; }
+  ul li { font-size: 13px; color: var(--color-text-secondary); line-height: 1.75; padding-left: 14px; position: relative; }
+  ul li::before { content: "–"; position: absolute; left: 0; color: var(--color-text-tertiary); }
+  code {
+    font-family: var(--font-mono); font-size: 12px;
+    background: var(--color-background-secondary);
+    padding: 1px 5px; border-radius: 4px; color: var(--color-text-primary);
+  }
+  .phase-num {
+    width: 28px; height: 28px; border-radius: 50%; background: #EEEDFE; color: #3C3489;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; flex-shrink: 0;
+  }
+  .phase-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+  .phase-body { flex: 1; }
+  .connector { width: 1px; height: 16px; background: var(--color-border-tertiary); margin-left: 13px; }
+  .folder { font-family: var(--font-mono); font-size: 12px; color: var(--color-text-secondary); line-height: 2; }
+  .folder .dir { color: var(--color-text-primary); font-weight: 600; }
+  .folder .comment { color: var(--color-text-tertiary); }
+  .stack-card { text-align: center; }
+  .stack-icon { font-size: 22px; margin-bottom: 6px; }
+  .stack-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .stack-role { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .page-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .page-row:last-child { border-bottom: none; }
+  .page-path { font-family: var(--font-mono); font-size: 12px; color: var(--color-text-primary); }
+  .page-desc { font-size: 12px; color: var(--color-text-secondary); text-align: right; max-width: 55%; }
+  .comp-group { margin-bottom: 16px; }
+  .comp-group:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <h1>Bluum Peptides — React Rebuild Project Plan</h1>
+    <p>Full project architecture for converting bluumpeptides.com to a headless React storefront</p>
+  </div>
+
+  <div class="nav">
+    <button class="active" onclick="show('stack', this)">Tech stack</button>
+    <button onclick="show('pages', this)">Pages</button>
+    <button onclick="show('components', this)">Components</button>
+    <button onclick="show('state', this)">State &amp; data</button>
+    <button onclick="show('structure', this)">Folder structure</button>
+    <button onclick="show('backend', this)">Backend &amp; payments</button>
+    <button onclick="show('phases', this)">Build phases</button>
+  </div>
+
+  <!-- TECH STACK -->
+  <div id="stack" class="section active">
+    <div class="card">
+      <h4>recommended stack</h4>
+      <div class="grid3" style="margin-top:10px;">
+        <div class="card stack-card"><div class="stack-icon">⚛</div><div class="stack-name">React 18 + Vite</div><div class="stack-role">Core framework</div></div>
+        <div class="card stack-card"><div class="stack-icon">🔀</div><div class="stack-name">React Router v6</div><div class="stack-role">Page routing</div></div>
+        <div class="card stack-card"><div class="stack-icon">🐻</div><div class="stack-name">Zustand</div><div class="stack-role">Global state</div></div>
+        <div class="card stack-card"><div class="stack-icon">🎨</div><div class="stack-name">Tailwind CSS</div><div class="stack-role">Styling</div></div>
+        <div class="card stack-card"><div class="stack-icon">🔄</div><div class="stack-name">TanStack Query</div><div class="stack-role">API + caching</div></div>
+        <div class="card stack-card"><div class="stack-icon">🏪</div><div class="stack-name">Shopify Storefront API</div><div class="stack-role">Products &amp; cart</div></div>
+        <div class="card stack-card"><div class="stack-icon">💳</div><div class="stack-name">Stripe</div><div class="stack-role">Payments</div></div>
+        <div class="card stack-card"><div class="stack-icon">🔐</div><div class="stack-name">Shopify Customer API</div><div class="stack-role">Auth / accounts</div></div>
+        <div class="card stack-card"><div class="stack-icon">🖥</div><div class="stack-name">Vercel / Netlify</div><div class="stack-role">Deployment</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>key decision — Shopify Storefront API</h4>
+      <p>Instead of rebuilding a backend from scratch, use Shopify's <strong>Storefront API (GraphQL)</strong> as your headless backend. This gives you real products, real inventory, real cart sessions, real customer accounts, and real checkout — all managed in the Shopify admin you already have. Your React app becomes the "headless storefront."</p>
+      <div class="tag-row" style="margin-top:8px;">
+        <span class="badge badge-teal">Products &amp; variants already synced</span>
+        <span class="badge badge-teal">Cart managed server-side</span>
+        <span class="badge badge-teal">Checkout via Shopify or Stripe</span>
+        <span class="badge badge-teal">Customer accounts built-in</span>
+        <span class="badge badge-amber">Requires a Shopify plan to keep products live</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGES -->
+  <div id="pages" class="section">
+    <div class="card">
+      <h4>public pages</h4>
+      <div class="page-row"><span class="page-path">/</span><span class="page-desc">Home — hero, featured products, FAQ, footer</span></div>
+      <div class="page-row"><span class="page-path">/shop</span><span class="page-desc">All products — filter, sort, quick-add</span></div>
+      <div class="page-row"><span class="page-path">/products/:slug</span><span class="page-desc">Product detail — images, variants, buy options, COA, related</span></div>
+      <div class="page-row"><span class="page-path">/about</span><span class="page-desc">About Us static page</span></div>
+      <div class="page-row"><span class="page-path">/contact</span><span class="page-desc">Contact form page</span></div>
+      <div class="page-row"><span class="page-path">/search</span><span class="page-desc">Search results page</span></div>
+      <div class="page-row"><span class="page-path">/cart</span><span class="page-desc">Full cart page (fallback if drawer is dismissed)</span></div>
+    </div>
+    <div class="card">
+      <h4>checkout &amp; account pages</h4>
+      <div class="page-row"><span class="page-path">/checkout</span><span class="page-desc">Checkout — address, shipping, payment</span></div>
+      <div class="page-row"><span class="page-path">/account/login</span><span class="page-desc">Login form</span></div>
+      <div class="page-row"><span class="page-path">/account/register</span><span class="page-desc">Register form</span></div>
+      <div class="page-row"><span class="page-path">/account</span><span class="page-desc">Dashboard — orders, profile</span></div>
+      <div class="page-row"><span class="page-path">/account/orders/:id</span><span class="page-desc">Order detail &amp; tracking</span></div>
+    </div>
+    <div class="card">
+      <h4>legal &amp; policy pages</h4>
+      <div class="page-row"><span class="page-path">/policies/privacy</span><span class="page-desc">Privacy Policy</span></div>
+      <div class="page-row"><span class="page-path">/policies/terms</span><span class="page-desc">Terms of Service</span></div>
+      <div class="page-row"><span class="page-path">/policies/shipping</span><span class="page-desc">Shipping Policy</span></div>
+      <div class="page-row"><span class="page-path">/policies/refunds</span><span class="page-desc">Returns &amp; Refunds</span></div>
+      <div class="page-row"><span class="page-path">/pages/waiver</span><span class="page-desc">Indemnity Waiver</span></div>
+      <div class="page-row"><span class="page-path">/pages/payment-policy</span><span class="page-desc">Payment &amp; Billing Policy</span></div>
+      <div class="page-row"><span class="page-path">/track</span><span class="page-desc">Order Tracking (ParcelPanel embed or custom)</span></div>
+    </div>
+  </div>
+
+  <!-- COMPONENTS -->
+  <div id="components" class="section">
+    <div class="row">
+      <div class="card">
+        <div class="comp-group">
+          <h4>layout</h4>
+          <ul>
+            <li><code>Navbar</code> — logo, nav links, search, login, cart icon</li>
+            <li><code>AnnouncementBar</code> — "Free Shipping on $150+"</li>
+            <li><code>Footer</code> — links, newsletter, address</li>
+            <li><code>MobileMenu</code> — slide-in nav drawer</li>
+          </ul>
+        </div>
+        <div class="comp-group">
+          <h4>overlays &amp; popups</h4>
+          <ul>
+            <li><code>CartDrawer</code> — slide-in from right, line items, totals</li>
+            <li><code>AgeGateModal</code> — "Must be 21+" popup on first visit</li>
+            <li><code>DisclaimerModal</code> — research-use-only disclaimer</li>
+            <li><code>SearchModal</code> — full-screen search with live results</li>
+            <li><code>QuickAddModal</code> — variant picker without leaving page</li>
+            <li><code>NewsletterPopup</code> — email subscribe popup</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="comp-group">
+          <h4>product components</h4>
+          <ul>
+            <li><code>ProductCard</code> — image hover swap, price, quick-add button</li>
+            <li><code>ProductGrid</code> — responsive grid wrapper</li>
+            <li><code>ProductImageGallery</code> — zoom + thumbnail strip</li>
+            <li><code>VariantSelector</code> — size option buttons (5mg/10mg)</li>
+            <li><code>QuantitySelector</code> — Buy 1 / Buy 3 / Buy 6+ tiers</li>
+            <li><code>TrustBadges</code> — money back, secure, 2-day shipping icons</li>
+            <li><code>ProductSpecsTable</code> — formula, CAS, MW, storage</li>
+            <li><code>COASection</code> — batch #, report #, purity % display</li>
+            <li><code>RelatedProducts</code> — horizontal scroll carousel</li>
+            <li><code>ComparisonTable</code> — BPC-157 vs TB-500 vs Blend</li>
+          </ul>
+        </div>
+        <div class="comp-group">
+          <h4>shop page</h4>
+          <ul>
+            <li><code>FilterPanel</code> — in-stock toggle, price range</li>
+            <li><code>SortDropdown</code> — featured, price, alphabetical</li>
+            <li><code>SoldOutBadge</code> — overlay on product card</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>cart &amp; checkout components</h4>
+      <div class="grid2">
+        <ul>
+          <li><code>CartLineItem</code> — image, name, variant, qty, remove</li>
+          <li><code>CartSummary</code> — subtotal, free shipping progress bar</li>
+          <li><code>CartEmpty</code> — empty state with CTA</li>
+          <li><code>CheckoutForm</code> — address fields, validation</li>
+        </ul>
+        <ul>
+          <li><code>ShippingOptions</code> — free 3-5 days vs next-day</li>
+          <li><code>PaymentForm</code> — Stripe Elements card input</li>
+          <li><code>OrderConfirmation</code> — success page with order #</li>
+          <li><code>FreeShippingBar</code> — "Add $X more for free shipping"</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h4>home page sections</h4>
+      <div class="tag-row">
+        <span class="badge badge-purple">HeroSection</span>
+        <span class="badge badge-purple">FeaturedProducts</span>
+        <span class="badge badge-purple">TrustPillars</span>
+        <span class="badge badge-purple">FeatureBanners (3 image cards)</span>
+        <span class="badge badge-purple">FAQAccordion</span>
+        <span class="badge badge-purple">NewsletterSection</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATE & DATA -->
+  <div id="state" class="section">
+    <div class="row">
+      <div class="card">
+        <h4>Zustand stores</h4>
+        <ul>
+          <li><code>useCartStore</code> — cart items, open/close drawer, add/remove/update</li>
+          <li><code>useAuthStore</code> — customer token, user profile, login/logout</li>
+          <li><code>useUIStore</code> — modal states (age gate, search, mobile menu)</li>
+          <li><code>useFilterStore</code> — shop filters, sort order</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>TanStack Query (server state)</h4>
+        <ul>
+          <li><code>useProducts()</code> — all products from Shopify</li>
+          <li><code>useProduct(slug)</code> — single product + variants</li>
+          <li><code>useCart(cartId)</code> — live cart from Shopify Storefront API</li>
+          <li><code>useCustomerOrders()</code> — account order history</li>
+          <li><code>useSearch(query)</code> — search results, debounced</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h4>persistence &amp; local state</h4>
+      <ul>
+        <li><code>cartId</code> — persisted in <code>localStorage</code>, linked to Shopify cart session</li>
+        <li><code>ageGateAccepted</code> — <code>localStorage</code> flag, skip modal on return visit</li>
+        <li><code>customerAccessToken</code> — stored in <code>localStorage</code> (or <code>httpOnly cookie</code> via proxy)</li>
+        <li>Product images — served directly from Shopify CDN URLs, no re-hosting needed</li>
+        <li>Filter/sort state — URL search params (<code>?sort=price-asc&amp;instock=true</code>) for shareability</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- FOLDER STRUCTURE -->
+  <div id="structure" class="section">
+    <div class="card">
+      <div class="folder">
+        <span class="dir">src/</span><br>
+        ├── <span class="dir">api/</span><span class="comment">               # Shopify GraphQL queries &amp; mutations</span><br>
+        │&nbsp;&nbsp; ├── shopify.js<span class="comment">    # client setup, storefront token</span><br>
+        │&nbsp;&nbsp; ├── products.js<span class="comment">   # getProducts, getProduct</span><br>
+        │&nbsp;&nbsp; ├── cart.js<span class="comment">       # createCart, addLines, removeLines, updateLines</span><br>
+        │&nbsp;&nbsp; └── customer.js<span class="comment">   # login, register, getOrders</span><br>
+        ├── <span class="dir">components/</span><br>
+        │&nbsp;&nbsp; ├── <span class="dir">layout/</span><span class="comment">    # Navbar, Footer, AnnouncementBar, MobileMenu</span><br>
+        │&nbsp;&nbsp; ├── <span class="dir">cart/</span><span class="comment">      # CartDrawer, CartLineItem, CartSummary, CartEmpty</span><br>
+        │&nbsp;&nbsp; ├── <span class="dir">product/</span><span class="comment">   # ProductCard, ProductGrid, Gallery, VariantSelector</span><br>
+        │&nbsp;&nbsp; ├── <span class="dir">checkout/</span><span class="comment">  # CheckoutForm, ShippingOptions, PaymentForm</span><br>
+        │&nbsp;&nbsp; ├── <span class="dir">modals/</span><span class="comment">    # AgeGate, Disclaimer, QuickAdd, Search, Newsletter</span><br>
+        │&nbsp;&nbsp; ├── <span class="dir">home/</span><span class="comment">      # Hero, FeaturedProducts, TrustPillars, FAQAccordion</span><br>
+        │&nbsp;&nbsp; └── <span class="dir">ui/</span><span class="comment">        # Button, Badge, Spinner, Accordion, Drawer (shared primitives)</span><br>
+        ├── <span class="dir">pages/</span><br>
+        │&nbsp;&nbsp; ├── Home.jsx<br>
+        │&nbsp;&nbsp; ├── Shop.jsx<br>
+        │&nbsp;&nbsp; ├── ProductDetail.jsx<br>
+        │&nbsp;&nbsp; ├── Cart.jsx<br>
+        │&nbsp;&nbsp; ├── Checkout.jsx<br>
+        │&nbsp;&nbsp; ├── <span class="dir">account/</span><span class="comment">   # Login, Register, Dashboard, OrderDetail</span><br>
+        │&nbsp;&nbsp; ├── About.jsx<br>
+        │&nbsp;&nbsp; ├── Contact.jsx<br>
+        │&nbsp;&nbsp; ├── Search.jsx<br>
+        │&nbsp;&nbsp; ├── Track.jsx<br>
+        │&nbsp;&nbsp; └── <span class="dir">policies/</span><span class="comment">  # Privacy, Terms, Shipping, Refunds, Waiver</span><br>
+        ├── <span class="dir">store/</span><span class="comment">             # Zustand stores (cart, auth, ui, filters)</span><br>
+        ├── <span class="dir">hooks/</span><span class="comment">             # useCart, useProduct, useSearch, useLocalStorage</span><br>
+        ├── <span class="dir">lib/</span><span class="comment">               # formatPrice, cn (classnames), debounce, validators</span><br>
+        ├── <span class="dir">assets/</span><span class="comment">            # local SVG icons, static images not on Shopify CDN</span><br>
+        ├── App.jsx<span class="comment">            # router, providers, modals mounted here</span><br>
+        └── main.jsx<span class="comment">           # entry point</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACKEND & PAYMENTS -->
+  <div id="backend" class="section">
+    <div class="card">
+      <h4>Shopify Storefront API (headless)</h4>
+      <p>Your React app talks directly to Shopify's Storefront GraphQL API using a public <code>storefront access token</code>. This handles products, collections, cart sessions, and customer accounts without you building any backend.</p>
+      <div class="tag-row" style="margin-top:8px;">
+        <span class="badge badge-teal">No database needed for products</span>
+        <span class="badge badge-teal">Cart is server-side (Shopify manages it)</span>
+        <span class="badge badge-teal">Inventory auto-synced</span>
+      </div>
+    </div>
+    <div class="row">
+      <div class="card">
+        <h4>payment flow — option A (simplest)</h4>
+        <ul>
+          <li>Use <code>cartCreate</code> → <code>cartLinesAdd</code> mutations to build cart</li>
+          <li>Call <code>checkoutCreate</code> which returns a Shopify checkout URL</li>
+          <li>Redirect user to <code>myshopify.com/checkout</code> — Shopify handles payment</li>
+          <li>Custom thank-you page via Shopify redirect settings</li>
+        </ul>
+        <div class="tag-row" style="margin-top:8px;">
+          <span class="badge badge-green">Fastest to implement</span>
+          <span class="badge badge-green">Payment compliance built-in</span>
+          <span class="badge badge-amber">Leaves your React app briefly</span>
+        </div>
+      </div>
+      <div class="card">
+        <h4>payment flow — option B (full control)</h4>
+        <ul>
+          <li>Build a small Node.js serverless backend (Vercel functions)</li>
+          <li>Use <code>Stripe Elements</code> on your React checkout page</li>
+          <li>Backend creates Stripe <code>PaymentIntent</code>, confirms charge</li>
+          <li>On success, use Shopify Admin API to create the order manually</li>
+        </ul>
+        <div class="tag-row" style="margin-top:8px;">
+          <span class="badge badge-green">100% custom checkout UI</span>
+          <span class="badge badge-amber">More complex, needs backend</span>
+          <span class="badge badge-coral">Requires PCI compliance care</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>payment link flow (matches current Bluum model)</h4>
+      <p>The current site says: "After you place an order, we'll email you a secure payment link." This means you can keep the same flow — React collects the order, your backend (a Vercel function or Shopify webhook) triggers a Stripe payment link email automatically.</p>
+      <div class="tag-row" style="margin-top:8px;">
+        <span class="badge badge-purple">Matches existing customer expectation</span>
+        <span class="badge badge-purple">Stripe Payment Links API handles it</span>
+        <span class="badge badge-purple">No card data touches your server</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUILD PHASES -->
+  <div id="phases" class="section">
+    <div class="phase-row">
+      <div class="phase-num">1</div>
+      <div class="phase-body">
+        <div class="card">
+          <h3>Foundation (week 1–2)</h3>
+          <ul>
+            <li>Vite + React + React Router + Tailwind CSS setup</li>
+            <li>Shopify Storefront API client (GraphQL with <code>storefront-access-token</code>)</li>
+            <li>Zustand stores scaffolded (cart, ui, auth)</li>
+            <li>Navbar, AnnouncementBar, Footer, MobileMenu built</li>
+            <li>Age gate modal with <code>localStorage</code> persistence</li>
+            <li>Disclaimer popup logic</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="connector"></div>
+    <div class="phase-row">
+      <div class="phase-num">2</div>
+      <div class="phase-body">
+        <div class="card">
+          <h3>Shop &amp; product pages (week 3–4)</h3>
+          <ul>
+            <li><code>useProducts()</code> hook — fetch all 30+ products from Shopify</li>
+            <li>Shop page with filter (in-stock, price range) + sort dropdown</li>
+            <li>ProductCard with image hover-swap + Quick Add button</li>
+            <li>Product detail page — image gallery with zoom, variant selector, quantity tiers</li>
+            <li>COA section (batch #, report #, purity %), trust badges</li>
+            <li>Product specs table, comparison table, related products carousel</li>
+            <li>FAQ accordion section (product page + home page)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="connector"></div>
+    <div class="phase-row">
+      <div class="phase-num">3</div>
+      <div class="phase-body">
+        <div class="card">
+          <h3>Cart &amp; checkout (week 5–6)</h3>
+          <ul>
+            <li>Cart drawer — add/remove/update items, slide-in animation</li>
+            <li>Free shipping progress bar in cart drawer</li>
+            <li>Quick Add modal — variant pick without page change</li>
+            <li>Checkout page — address, shipping method selection</li>
+            <li>Payment integration — Shopify checkout redirect OR Stripe Elements</li>
+            <li>Order confirmation page</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="connector"></div>
+    <div class="phase-row">
+      <div class="phase-num">4</div>
+      <div class="phase-body">
+        <div class="card">
+          <h3>Accounts &amp; search (week 7)</h3>
+          <ul>
+            <li>Login / Register with Shopify Customer API</li>
+            <li>Account dashboard — order history, profile</li>
+            <li>Order detail + tracking link</li>
+            <li>Search modal with debounced live results</li>
+            <li>Search results page (<code>/search?q=bpc</code>)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="connector"></div>
+    <div class="phase-row">
+      <div class="phase-num">5</div>
+      <div class="phase-body">
+        <div class="card">
+          <h3>Static pages &amp; polish (week 8)</h3>
+          <ul>
+            <li>Home page — hero, featured products, trust pillars, feature images, FAQ, newsletter</li>
+            <li>About Us, Contact form (Formspree or Resend for email)</li>
+            <li>All policy pages (Privacy, Terms, Shipping, Refunds, Waiver, Payment)</li>
+            <li>Order tracking embed or ParcelPanel API integration</li>
+            <li>Newsletter subscribe (Klaviyo or Mailchimp API)</li>
+            <li>SEO — meta tags, Open Graph, sitemap, React Helmet</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="connector"></div>
+    <div class="phase-row">
+      <div class="phase-num">6</div>
+      <div class="phase-body">
+        <div class="card">
+          <h3>QA, perf &amp; deploy (week 9–10)</h3>
+          <ul>
+            <li>Lazy loading for route-level code splitting</li>
+            <li>Image optimization — use Shopify CDN width params (<code>?width=800</code>)</li>
+            <li>Skeleton loaders for product grids and drawers</li>
+            <li>Analytics — Facebook Pixel, Google Analytics reinstated</li>
+            <li>Full cross-browser + mobile QA</li>
+            <li>Deploy to Vercel with preview deployments per branch</li>
+            <li>Custom domain, HTTPS, Shopify storefront token secured via env vars</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
