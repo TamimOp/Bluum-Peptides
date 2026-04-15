@@ -1,32 +1,88 @@
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
+import starIcon from "../../assets/star.svg";
+import homeImage from "../../assets/homeImage.webp";
 
 const HeroSection = () => {
   return (
-    <section className="relative bg-bluum-bg-alt overflow-hidden">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-24 lg:py-36">
-        <div className="max-w-[850px]">
-          <h1 className="text-hero text-bluum-text mb-6">
-            Research-Grade{' '}
-            <br />
-            Peptides,{' '}
-            <span className="italic font-normal text-bluum-text-secondary">delivered</span>
-          </h1>
-          <p className="text-lg text-bluum-text-secondary max-w-[520px] mb-10 leading-relaxed">
-            Lab-verified purity on every batch. Third-party tested by independent laboratories. Fast shipping across the USA.
+    <section className="relative bg-[#FFFDFB] overflow-hidden">
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16 lg:py-20 flex flex-col items-center text-center">
+        {/* Stars and Trust Text */}
+        <div className="flex flex-col items-center mb-6">
+          <div className="flex items-center gap-0 mb-2">
+            {[...Array(5)].map((_, i) => (
+              <svg
+                key={i}
+                className="w-[32px] h-[32px] sm:w-[40px] sm:h-[40px] text-bluum-text"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path>
+              </svg>
+            ))}
+          </div>
+          <p className="text-[18px] sm:text-[24px] text-[#24201F] font-medium">
+            Verified 99% Purity & Same Day Shipping
           </p>
-          <Link
-            to="/shop"
-            className="inline-block px-10 py-4 rounded-bluum bg-bluum-text text-white font-medium text-[15px] hover:bg-bluum-accent-hover transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
+        </div>
+
+        {/* Main Heading */}
+        <h1
+          className="text-bluum-text mb-8 text-[52px] md:text-[calc(min(15vw,1300px*0.15)*0.6)] leading-[0.95]"
+          style={{ fontWeight: 500, letterSpacing: "-0.03em" }}
+        >
+          Research-Grade
+          <br />
+          Peptides,{" "}
+          <span
+            className="italic font-normal"
+            style={{ fontFamily: "LibreBaskerville, serif" }}
           >
-            Shop Peptides
-          </Link>
+            delivered
+          </span>
+        </h1>
+
+        {/* CTA Button */}
+        <Link
+          to="/shop"
+          className="inline-block px-[40px] py-[17.2px] rounded-lg bg-bluum-footer text-bluum-text font-medium text-[20px] hover:bg-bluum-footer-dark transition-all duration-300 mb-16"
+        >
+          Shop Peptides
+        </Link>
+
+        {/* Hero Image */}
+        <div className="w-full max-w-[1300px] mb-16">
+          <img
+            src={homeImage}
+            alt="Bluum Peptides Product"
+            className="w-full h-auto rounded-[24px] shadow-sm object-cover"
+          />
+        </div>
+
+        {/* Bottom Text */}
+        <div
+          className="text-bluum-text leading-snug text-[24px] md:text-[calc(min(15vw,1300px*0.15)*0.2)]"
+          style={{ fontWeight: 500, letterSpacing: "-0.04em" }}
+        >
+          <p>
+            Lab-tested{" "}
+            <span
+              className="italic"
+              style={{ fontFamily: "LibreBaskerville, serif" }}
+            >
+              before
+            </span>{" "}
+            they hit your lab.
+          </p>
+          <p>
+            Your research starts with{" "}
+            <span className="font-bold underline decoration-2 underline-offset-4">
+              ours.
+            </span>
+          </p>
         </div>
       </div>
-
-      {/* Decorative elements */}
-      <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[40%] h-[80%] bg-gradient-to-l from-bluum-bg-card/50 to-transparent rounded-l-[80px] hidden lg:block" />
     </section>
-  )
-}
+  );
+};
 
-export default HeroSection
+export default HeroSection;
