@@ -1,44 +1,56 @@
-import { Link } from 'react-router-dom'
-import { useState } from 'react'
-import useCartStore from '../../store/cartStore'
-import useUIStore from '../../store/uiStore'
-import { formatPrice } from '../../lib/utils'
+import { Link } from "react-router-dom";
+import { useState } from "react";
+import useCartStore from "../../store/cartStore";
+import useUIStore from "../../store/uiStore";
+import { formatPrice } from "../../lib/utils";
 
 const ProductCard = ({ product }) => {
-  const [isHovered, setIsHovered] = useState(false)
-  const { openQuickAdd } = useUIStore()
-  const { addItem } = useCartStore()
+  const [isHovered, setIsHovered] = useState(false);
+  const { openQuickAdd } = useUIStore();
+  const { addItem } = useCartStore();
 
-  const mainImage = product.images[0]?.url
-  const hoverImage = product.images[1]?.url || mainImage
-  const price = product.priceRange.minVariantPrice
-  const maxPrice = product.priceRange.maxVariantPrice
-  const hasMultiplePrices = price.amount !== maxPrice.amount
-  const isSoldOut = !product.availableForSale
+  const mainImage = product.images[0]?.url;
+  const hoverImage = product.images[1]?.url || mainImage;
+  const price = product.priceRange.minVariantPrice;
+  const maxPrice = product.priceRange.maxVariantPrice;
+  const hasMultiplePrices = price.amount !== maxPrice.amount;
+  const isSoldOut = !product.availableForSale;
 
   const handleQuickAdd = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
+    e.preventDefault();
+    e.stopPropagation();
     if (product.variants.length === 1) {
-      addItem(product, product.variants[0])
+      addItem(product, product.variants[0]);
     } else {
-      openQuickAdd(product)
+      openQuickAdd(product);
     }
-  }
+  };
 
   return (
     <div
-      className="group"
+      className="group block"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       <Link to={`/products/${product.handle}`} className="block">
         {/* Image Container */}
-        <div className="relative aspect-square rounded-bluum-lg overflow-hidden bg-bluum-bg-alt mb-3">
+        <div className="relative aspect-square sm:aspect-[4/5] rounded-[16px] overflow-hidden bg-[#E8E8E8] mb-4">
+          <style>
+            {`
+              .custom-img-size {
+                max-width: min(var(--image-mobile-max-width, var(--image-max-width, 100%)), 100%);
+              }
+              @media screen and (min-width: 700px) {
+                .custom-img-size {
+                  max-width: min(var(--image-max-width, 100%), 100%);
+                }
+              }
+            `}
+          </style>
           <img
             src={isHovered ? hoverImage : mainImage}
             alt={product.title}
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            className="custom-img-size w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             loading="lazy"
           />
 
@@ -55,30 +67,29 @@ const ProductCard = ({ product }) => {
           {!isSoldOut && (
             <button
               onClick={handleQuickAdd}
-              className="absolute bottom-3 left-3 right-3 py-2.5 rounded-bluum bg-white/90 backdrop-blur-sm text-bluum-text text-sm font-medium
-                opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300
-                hover:bg-white"
+              className="absolute bottom-6 left-[15%] right-[15%] py-3.5 rounded-full bg-[#DCE6EB] backdrop-blur-md text-[#24201F] text-[15px] font-medium
+                opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-400 ease-out
+                hover:opacity-90 shadow-sm"
             >
-              {product.variants.length === 1 ? 'Add to Cart' : 'Quick Add'}
+              + Quick add
             </button>
           )}
         </div>
 
         {/* Product Info */}
-        <div>
-          <h3 className="text-[15px] font-medium text-bluum-text group-hover:underline decoration-bluum-text-muted underline-offset-2">
+        <div className="flex flex-col gap-1 items-start">
+          <h3 className="text-[17px] font-medium text-bluum-text leading-tight group-hover:underline decoration-bluum-text-muted underline-offset-4">
             {product.title}
           </h3>
-          <p className="text-sm text-bluum-text-secondary mt-0.5">
+          <p className="text-[16px] text-bluum-text">
             {hasMultiplePrices
               ? `From ${formatPrice(price.amount)}`
-              : formatPrice(price.amount)
-            }
+              : formatPrice(price.amount)}
           </p>
         </div>
       </Link>
     </div>
-  )
-}
+  );
+};
 
-export default ProductCard
+export default ProductCard;
