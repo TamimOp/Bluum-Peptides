@@ -78,10 +78,10 @@ const ProductCard = ({ product }) => {
 
         {/* Product Info */}
         <div className="flex flex-col gap-1 items-start">
-          <h3 className="text-[17px] font-medium text-bluum-text leading-tight group-hover:underline decoration-bluum-text-muted underline-offset-4">
+          <h3 className="text-[18px] md:text-[20px] leading-[1.5] font-medium text-bluum-text group-hover:underline decoration-bluum-text-muted underline-offset-4">
             {product.title}
           </h3>
-          <p className="text-[16px] text-bluum-text">
+          <p className="text-[18px] md:text-[20px] leading-[1.5] text-bluum-text">
             {hasMultiplePrices
               ? `From ${formatPrice(price.amount)}`
               : formatPrice(price.amount)}

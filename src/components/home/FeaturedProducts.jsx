@@ -24,14 +24,14 @@ const FeaturedProducts = () => {
       <div className="max-w-[1300px] mx-auto px-6 lg:px-10">
         <div className="flex items-center justify-between mb-10">
           <h2
-            className="text-bluum-text text-[32px] md:text-[44px] leading-tight tracking-tight font-medium"
+            className="text-bluum-text text-[32px] md:text-[40px] leading-tight tracking-tight font-medium"
             style={{ WebkitFontSmoothing: "antialiased" }}
           >
             Featured Peptides
           </h2>
           <Link
             to="/shop"
-            className="group hidden sm:inline-flex items-center justify-center px-[22px] py-[10px] bg-[#EEEDEB] hover:bg-[#E2E1DE] text-[#24201F] rounded-full text-[15px] font-medium transition-all"
+            className="group hidden sm:inline-flex items-center justify-center px-[22px] py-[10px] bg-[#EEEDEB] hover:bg-[#E2E1DE] text-[#24201F] rounded-full text-[18px] md:text-[20px] font-medium transition-all"
           >
             <span>Shop Peptides</span>
             <span className="max-w-0 opacity-0 group-hover:max-w-[20px] group-hover:ml-1.5 group-hover:opacity-100 transition-all duration-300 ease-out flex items-center overflow-hidden">
@@ -142,7 +142,7 @@ const FeaturedProducts = () => {
       <div className="sm:hidden text-center mt-4 px-6 md:px-0">
         <Link
           to="/shop"
-          className="inline-flex items-center justify-center px-8 py-3 bg-[#EEEDEB] text-[#24201F] rounded-full text-[15px] font-medium w-full"
+          className="inline-flex items-center justify-center px-8 py-3 bg-[#EEEDEB] text-[#24201F] rounded-full text-[18px] md:text-[20px] font-medium w-full"
         >
           Shop Peptides
         </Link>
