@@ -1,88 +1,111 @@
-import { useState } from 'react'
+import { useState } from "react";
+import iconFlask from "../../assets/icon-flask.svg";
+import iconPlane from "../../assets/icon-plane.svg";
+import iconMolecule from "../../assets/icon-molecule.svg";
+import trustImage1 from "../../assets/trustImage1.webp";
+import trustImage2 from "../../assets/trustImage2.webp";
+import trustImage3 from "../../assets/trustImage3.webp";
 
 const pillars = [
   {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-        <path d="M9 3 5 7l4 4" /><path d="M5 7h8a4 4 0 0 1 0 8h-1" />
-        <path d="M14 17h-3" /><circle cx="14" cy="21" r="1" /><circle cx="8" cy="21" r="1" />
-      </svg>
-    ),
-    title: 'Lab-Verified Purity',
-    description: 'Every batch undergoes third-party testing by Janoshik Analytical or BioRegen (independent labs). We publish full Certificates of Analysis so you can see identity, purity, and potency for yourself. No recycled PDFs, no mystery vials.',
+    icon: iconFlask,
+    title: "Verified 99% Purity",
+    description:
+      "Every batch undergoes third-party testing by Janoshik Analytical or BioRegen (independent labs). We publish full Certificates of Analysis so you can see identity, purity, and potency for yourself. No recycled PDFs, no mystery vials.",
+    image: trustImage1,
   },
   {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
-      </svg>
-    ),
-    title: 'Fast USA Shipping',
-    description: 'All orders ship from our US-based facility. Free standard shipping on orders over $150. Most orders arrive within 3-5 business days with tracking included on every shipment.',
+    icon: iconPlane,
+    title: "Fast USA Shipping",
+    description:
+      "All orders ship from our US-based facility. Free standard shipping on orders over $150. Most orders arrive within 3-5 business days with tracking included on every shipment.",
+    image: trustImage2,
   },
   {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-        <circle cx="12" cy="12" r="3" />
-        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-      </svg>
-    ),
-    title: 'Next-Generation Compounds',
-    description: 'We carry the latest research peptides and small molecules at the highest available purity. Our catalog is continually updated with cutting-edge compounds for advanced research applications.',
+    icon: iconMolecule,
+    title: "Next-Generation Compounds",
+    description:
+      "We carry the latest research peptides and small molecules at the highest available purity. Our catalog is continually updated with cutting-edge compounds for advanced research applications.",
+    image: trustImage3,
   },
-]
+];
 
 const TrustPillars = () => {
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <section className="py-20 lg:py-28 bg-bluum-bg-alt">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+    <section className="py-20 lg:py-28 bg-white">
+      <div className="max-w-[1300px] mx-auto px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-8 lg:gap-14 items-stretch">
           {/* Left — Pillar Cards */}
-          <div className="space-y-3">
-            {pillars.map((pillar, index) => (
-              <button
-                key={index}
-                onClick={() => setActiveIndex(index)}
-                className={`w-full text-left p-5 lg:p-6 rounded-bluum-lg transition-all duration-300 ${
-                  index === activeIndex
-                    ? 'bg-white shadow-sm'
-                    : 'bg-transparent hover:bg-white/50'
-                }`}
-              >
-                <div className="flex items-start gap-4">
-                  <div className="text-bluum-text mt-0.5 flex-shrink-0">
-                    {pillar.icon}
-                  </div>
-                  <div>
-                    <h3 className="text-heading-3 text-bluum-text mb-1">{pillar.title}</h3>
-                    <div className={`overflow-hidden transition-all duration-300 ${
-                      index === activeIndex ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'
-                    }`}>
-                      <p className="text-sm text-bluum-text-secondary leading-relaxed">
-                        {pillar.description}
-                      </p>
+          <div className="flex flex-col gap-4 lg:gap-5 justify-center py-4">
+            {pillars.map((pillar, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={index}
+                  onClick={() => setActiveIndex(index)}
+                  className={`w-full text-left px-8 py-7 md:px-10 md:py-8 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] bg-[#F2F2F2] flex items-start gap-5 hover:bg-[#EBEBEB] ${
+                    isActive
+                      ? "rounded-[32px] cursor-default bg-[#EEEDEB]"
+                      : "rounded-[40px] cursor-pointer"
+                  }`}
+                  style={{
+                    backgroundColor: isActive ? "#EEEEEE" : "#F4F4F4",
+                  }}
+                >
+                  <img
+                    src={pillar.icon}
+                    alt=""
+                    className={`w-[30px] h-[30px] flex-shrink-0 mt-0.5 object-contain transition-opacity duration-500 ${
+                      isActive ? "opacity-100" : "opacity-[0.45]"
+                    }`}
+                  />
+                  <div className="flex-1">
+                    <h3
+                      className={`text-[24px] md:text-[28px] font-semibold tracking-tight transition-colors duration-500 ${
+                        isActive ? "text-[#24201F]" : "text-[#858381]"
+                      }`}
+                    >
+                      {pillar.title}
+                    </h3>
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        isActive
+                          ? "grid-rows-[1fr] opacity-100"
+                          : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <p className="text-[20px] font-medium text-[#24201F] leading-[1.5] pt-2">
+                          {pillar.description}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
 
           {/* Right — Image */}
-          <div className="relative rounded-bluum-xl overflow-hidden bg-bluum-bg-card aspect-[4/5] lg:aspect-auto lg:h-[500px]">
-            <img
-              src="https://placehold.co/800x600/E8E7E3/24201F?text=Lab+Testing"
-              alt="Laboratory research"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
+          <div className="relative rounded-[32px] md:rounded-[40px] overflow-hidden bg-[#F5F4F0] aspect-[3/4] w-full">
+            {pillars.map((pillar, index) => (
+              <img
+                key={index}
+                src={pillar.image}
+                alt={pillar.title}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  index === activeIndex ? "opacity-100 z-10" : "opacity-0 z-0"
+                }`}
+                loading={index === 0 ? "eager" : "lazy"}
+              />
+            ))}
           </div>
         </div>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default TrustPillars
+export default TrustPillars;
