@@ -5,7 +5,7 @@ import homeImage from "../../assets/homeImage.webp";
 const HeroSection = () => {
   return (
     <section className="relative bg-[#FFFDFB] overflow-hidden">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 pt-8 pb-16 lg:pb-20 flex flex-col items-center text-center">
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 pt-8 pb-16 flex flex-col items-center text-center">
         {/* Stars and Trust Text */}
         <div className="flex flex-col items-center mb-6">
           <div className="flex items-center gap-0 mb-2">

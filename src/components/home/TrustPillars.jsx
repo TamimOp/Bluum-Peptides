@@ -34,7 +34,7 @@ const TrustPillars = () => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <section className="py-20 lg:py-28 bg-white">
+    <section className="py-16 bg-[#fffdfb]">
       <div className="max-w-[1300px] mx-auto px-6 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-8 lg:gap-14 items-stretch">
           {/* Left — Pillar Cards */}

@@ -1,8 +1,7 @@
-import HeroSection from '../components/home/HeroSection'
-import FeaturedProducts from '../components/home/FeaturedProducts'
-import TrustPillars from '../components/home/TrustPillars'
-import FAQAccordion from '../components/home/FAQAccordion'
-import NewsletterSection from '../components/home/NewsletterSection'
+import HeroSection from "../components/home/HeroSection";
+import FeaturedProducts from "../components/home/FeaturedProducts";
+import TrustPillars from "../components/home/TrustPillars";
+import FAQAccordion from "../components/home/FAQAccordion";
 
 const Home = () => {
   return (
@@ -11,9 +10,8 @@ const Home = () => {
       <FeaturedProducts />
       <TrustPillars />
       <FAQAccordion />
-      <NewsletterSection />
     </>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;

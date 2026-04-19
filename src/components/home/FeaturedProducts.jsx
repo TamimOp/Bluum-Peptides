@@ -20,7 +20,7 @@ const FeaturedProducts = () => {
   };
 
   return (
-    <section className="py-16 lg:py-20 w-full overflow-hidden">
+    <section className="py-16 w-full overflow-hidden">
       <div className="max-w-[1300px] mx-auto px-6 lg:px-10">
         <div className="flex items-center justify-between mb-10">
           <h2
@@ -85,7 +85,7 @@ const FeaturedProducts = () => {
         </style>
         <div
           ref={scrollRef}
-          className="flex flex-nowrap overflow-x-auto pb-8 snap-x snap-mandatory scrollbar-hide carousel-track gap-4 lg:gap-6"
+          className="flex flex-nowrap overflow-x-auto snap-x snap-mandatory scrollbar-hide carousel-track gap-4 lg:gap-6"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {products.map((product, index) => (

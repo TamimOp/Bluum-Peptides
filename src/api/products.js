@@ -905,44 +905,44 @@ export const products = [
 
 export const faqData = [
   {
-    question: "What are peptides?",
+    question: "Are these peptides quality tested?",
     answer:
-      "Peptides are short chains of amino acids linked by peptide bonds. They are the building blocks of proteins and play crucial roles in biological functions. Our peptides are synthesized for research purposes only.",
+      "<p>Absolutely. Our analytical testing is conducted by Janoshik Analytical or BioRegen, independent third-party laboratories to verify the identity, purity, and composition of our research products. Each CoA includes purity analysis, peptide sequence confirmation, and date of analysis.</p>",
   },
   {
-    question: "Are your products for human consumption?",
+    question: "What are typical delivery times?",
     answer:
-      "No. All products sold by Bluum are strictly intended for laboratory research use only. They are not approved for human or animal consumption, or for any form of therapeutic or diagnostic use.",
+      "<p>Delivery for our free shipping option typically takes 3-5 business days. We ship from right here in the USA to all US addresses. We also provide an option for next day shipping for an extra charge. Please allow 24 hours for processing.<br /><br />Every package comes with professional packaging, tracking updates via email, and does not require a signature upon delivery.</p>",
   },
   {
-    question: "Do you provide Certificates of Analysis?",
+    question: "How should these compounds be stored?",
     answer:
-      "Yes! Every batch undergoes third-party testing by Janoshik Analytical or BioRegen (independent labs). We publish full Certificates of Analysis so you can see identity, purity, and potency for yourself.",
+      "<p>Our peptides are shipping in lyophilized form, which is stable at room temperature during transit. Once received, store unopened vials in a cool, dry place.</p>",
   },
   {
-    question: "What is your shipping policy?",
+    question: "Are products stable during shipping?",
     answer:
-      "We offer free standard shipping on all orders over $150. Standard shipping takes 3-5 business days. We also offer expedited shipping options at checkout. All orders are shipped from within the USA.",
+      "<p>Our peptides are shipped in lyophilized (freeze-dried) form, which ensures stability during transit. This powder form is highly stable at room temperature and resistant to temperature fluctuations that occur during shipping.<br /><br />Research has shown no significant degradation or loss of purity when lyophilized peptides are exposed to room temperature during typical shipping timeframes. Each batch is verified for purity upon production, and our stability testing confirms maintenance of product integrity during standard shipping conditions.</p>",
+  },
+  {
+    question: "What are your bulk ordering options?",
+    answer:
+      "<p>For bulk inquiries and volume pricing, please <a href=\"/pages/contact\" title=\"Contact\">contact us</a>.</p>",
   },
   {
     question: "What payment methods do you accept?",
     answer:
-      "After you place an order, we'll email you a secure payment link. We accept major credit cards and other secure payment methods through our payment processor.",
+      "<p>We accept credit/debit cards. After you place an order, we'll email you a secure payment link. Please complete payment within 48 hours. Unpaid orders are automatically canceled after that window.</p><p>If you don't see the email, check spam/promotion or contact support and we'll resend the link.</p>",
   },
   {
-    question: "What is your return policy?",
+    question: "Are these peptides legal to buy for research in the USA?",
     answer:
-      "Due to the nature of our products, we cannot accept returns on opened items. Unopened items may be returned within 30 days of purchase for a full refund. Please contact our support team for return authorization.",
+      "<p>Yes. When purchased for laboratory/research use only and handled in compliance with all applicable federal, state, and local regulations. We sell reagents labeled “Not for human consumption,” not as drugs or supplements.</p><p>Some compounds may be restricted in certain jurisdictions. The buyer is responsible for knowing and following their local rules.</p>",
   },
   {
-    question: "How should I store my peptides?",
+    question: "What is the shelf life/expiration of unopened vials?",
     answer:
-      "Most lyophilized peptides should be stored at -20°C for long-term storage. Once reconstituted, peptides should be stored at 2-8°C and used within a reasonable timeframe. Always refer to the specific product's storage instructions.",
-  },
-  {
-    question: "Do you ship internationally?",
-    answer:
-      "Currently, we only ship within the United States. We are working on expanding our shipping capabilities to serve international researchers in the future.",
+      "<p>Each lot lists a best-by/expiration on the vial label and COA. As general guidance, lyophilized peptides stored as directed are typically stable 12–24 months (often longer at –20 °C). Short shipping periods at ambient temperature are normal. Actual stability depends on sequence and storage conditions.</p>",
   },
 ];
 

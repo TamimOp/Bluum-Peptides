@@ -1,53 +1,92 @@
 import { useState } from 'react'
 import { faqData } from '../../api/products'
 
-const FAQAccordion = ({ items = faqData, title = 'Frequently Asked Questions' }) => {
-  const [openIndex, setOpenIndex] = useState(null)
+const FAQAccordion = ({ items = faqData }) => {
+  const [openIndexes, setOpenIndexes] = useState([0])
 
   const toggle = (index) => {
-    setOpenIndex(openIndex === index ? null : index)
+    setOpenIndexes((prev) =>
+      prev.includes(index)
+        ? prev.filter((i) => i !== index)
+        : [...prev, index]
+    )
   }
 
   return (
-    <section className="py-20 lg:py-28">
-      <div className="max-w-[800px] mx-auto px-6 lg:px-10">
-        <h2 className="text-heading-2 text-bluum-text text-center mb-10">{title}</h2>
-        
-        <div className="space-y-2">
-          {items.map((item, index) => (
-            <div
-              key={index}
-              className="border border-bluum-border rounded-bluum-lg overflow-hidden transition-colors hover:border-black/15"
-            >
-              <button
-                onClick={() => toggle(index)}
-                className="w-full flex items-center justify-between px-6 py-4 text-left"
-              >
-                <span className="text-[15px] font-medium text-bluum-text pr-4">{item.question}</span>
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  className={`text-bluum-text-secondary flex-shrink-0 transition-transform duration-300 ${
-                    openIndex === index ? 'rotate-45' : ''
-                  }`}
-                >
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-              </button>
-              <div className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                openIndex === index ? 'max-h-96' : 'max-h-0'
-              }`}>
-                <div className="px-6 pb-5">
-                  <p className="text-sm text-bluum-text-secondary leading-relaxed">{item.answer}</p>
-                </div>
-              </div>
+    <section className="py-20 lg:py-32 bg-[#fffdfb]">
+      <div className="max-w-[1380px] mx-auto px-6 lg:px-10">
+        <div className="flex flex-col lg:flex-row lg:justify-between items-start gap-12 lg:gap-24">
+          
+          {/* Left Side: Title */}
+          <div className="w-full lg:w-[40%] flex-shrink-0">
+            <div className="sticky top-24">
+              <h2 className="text-[44px] md:text-[60px] leading-[1.05] tracking-[-0.02em] font-medium text-[#24201F]">
+                You <span className="font-['Libre_Baskerville'] italic font-normal">ask,</span>
+                <br />
+                we <span className="underline decoration-2 underline-offset-8">answer.</span>
+              </h2>
             </div>
-          ))}
+          </div>
+          
+          {/* Right Side: Accordion Items */}
+          <div className="w-full lg:w-[60%] flex flex-col">
+            {items.map((item, index) => {
+              const isOpen = openIndexes.includes(index);
+              
+              return (
+                <div
+                  key={index}
+                  className="border-b border-[#24201f1f] last:border-b-0"
+                >
+                  <button
+                    onClick={() => toggle(index)}
+                    className="w-full py-5 flex items-center gap-6 text-left group"
+                  >
+                    <div className="w-[48px] h-[48px] flex-shrink-0 flex items-center justify-center">
+                      <div 
+                        className={`w-[48px] h-[48px] rounded-full flex items-center justify-center transition-colors duration-300 ${
+                          isOpen 
+                            ? 'bg-[#24201f] text-[#fffdfb]' 
+                            : 'bg-[#f2f2f2] text-[#24201F] group-hover:bg-[#24201f] group-hover:text-[#fffdfb]'
+                        }`}
+                      >
+                        <svg
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          className={`transition-transform duration-300 ease-in-out origin-center ${
+                            isOpen ? 'rotate-45' : ''
+                          }`}
+                        >
+                          <line x1="12" y1="5" x2="12" y2="19" />
+                          <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                      </div>
+                    </div>
+                    <span className="text-[24px] md:text-[32px] font-medium tracking-[-0.02em] text-[#24201F] pr-4 flex-1">
+                      {item.question}
+                    </span>
+                  </button>
+                  <div 
+                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                      isOpen ? 'max-h-[800px] opacity-100 pb-[20px]' : 'max-h-0 opacity-0 pb-0'
+                    }`}
+                  >
+                    <div className="pl-[72px] pr-6">
+                      <div 
+                        className="text-[18px] md:text-[20px] font-medium text-[#24201F] leading-relaxed faq-answer-content"
+                        dangerouslySetInnerHTML={{ __html: item.answer }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          
         </div>
       </div>
     </section>
