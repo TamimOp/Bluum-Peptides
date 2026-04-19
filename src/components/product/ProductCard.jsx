@@ -34,7 +34,7 @@ const ProductCard = ({ product }) => {
     >
       <Link to={`/products/${product.handle}`} className="block">
         {/* Image Container */}
-        <div className="relative aspect-square sm:aspect-[4/5] rounded-[16px] overflow-hidden bg-[#E8E8E8] mb-4">
+        <div className="relative aspect-square rounded-[16px] overflow-hidden bg-[#E8E8E8] mb-4">
           <style>
             {`
               .custom-img-size {
@@ -65,14 +65,14 @@ const ProductCard = ({ product }) => {
 
           {/* Quick Add Button */}
           {!isSoldOut && (
-            <button
-              onClick={handleQuickAdd}
-              className="absolute bottom-6 left-[15%] right-[15%] py-3.5 rounded-full bg-[#DCE6EB] backdrop-blur-md text-[#24201F] text-[15px] font-medium
-                opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-400 ease-out
-                hover:opacity-90 shadow-sm"
-            >
-              + Quick add
-            </button>
+            <div className="absolute bottom-6 right-6 z-10 transition-all duration-300 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 hidden sm:block">
+              <button
+                onClick={handleQuickAdd}
+                className="w-max px-6 py-3 bg-[rgb(200,218,232)] hover:bg-[rgb(200,218,232)]/90 text-[#24201F] text-[18px] font-medium rounded-[9px] shadow-sm flex items-center justify-center transition-colors"
+              >
+                + Quick add
+              </button>
+            </div>
           )}
         </div>
 

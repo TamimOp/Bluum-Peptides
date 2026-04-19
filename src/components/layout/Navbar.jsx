@@ -17,7 +17,7 @@ const Navbar = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-30 bg-bluum-bg/95 backdrop-blur-md">
+    <header className="top-0 z-30 bg-bluum-bg/95 backdrop-blur-md">
       <nav className="max-w-[1400px] mx-auto px-6 lg:px-10 flex items-center justify-between py-4 lg:py-[34px]">
         {/* Mobile menu button */}
         <button
