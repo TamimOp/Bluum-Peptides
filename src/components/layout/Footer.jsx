@@ -1,112 +1,177 @@
-import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { Link } from "react-router-dom";
+import { useState } from "react";
+import bluumLogo from "../../assets/bluum.svg";
 
 const Footer = () => {
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState("");
 
   const handleSubscribe = (e) => {
-    e.preventDefault()
-    alert(`Subscribed: ${email}`)
-    setEmail('')
-  }
+    e.preventDefault();
+    alert(`Subscribed: ${email}`);
+    setEmail("");
+  };
 
   return (
-    <footer className="bg-bluum-footer">
-      {/* Main Footer */}
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-          {/* Brand */}
-          <div className="lg:col-span-1">
-            <Link to="/" className="inline-block mb-4">
-              <span className="text-[28px] font-semibold tracking-tight text-bluum-text">
-                bl<span style={{ display: 'inline-block', transform: 'scaleY(1.1)' }}>uu</span>m
-              </span>
-            </Link>
-            <p className="text-sm text-bluum-text-secondary leading-relaxed mb-4">
-              Research-grade peptides, delivered. Lab-verified purity with third-party testing on every batch.
-            </p>
-            <p className="text-xs text-bluum-text-muted">
-              All products are strictly for laboratory research use only. Not for human consumption.
-            </p>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-bluum-text mb-4">Quick Links</h4>
-            <ul className="space-y-2.5">
-              {[
-                { href: '/shop', label: 'Shop All' },
-                { href: '/about', label: 'About Us' },
-                { href: '/contact', label: 'Contact Us' },
-                { href: '/track', label: 'Track Order' },
-              ].map(link => (
-                <li key={link.href}>
-                  <Link to={link.href} className="text-sm text-bluum-text-secondary hover:text-bluum-text transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Policies */}
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-bluum-text mb-4">Policies</h4>
-            <ul className="space-y-2.5">
-              {[
-                { href: '/policies/privacy', label: 'Privacy Policy' },
-                { href: '/policies/terms', label: 'Terms of Service' },
-                { href: '/policies/shipping', label: 'Shipping Policy' },
-                { href: '/policies/refunds', label: 'Returns & Refunds' },
-                { href: '/pages/waiver', label: 'Indemnity Waiver' },
-                { href: '/pages/payment-policy', label: 'Payment Policy' },
-              ].map(link => (
-                <li key={link.href}>
-                  <Link to={link.href} className="text-sm text-bluum-text-secondary hover:text-bluum-text transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Newsletter */}
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-bluum-text mb-4">Stay Updated</h4>
-            <p className="text-sm text-bluum-text-secondary mb-4">Subscribe for the latest product releases and research updates.</p>
-            <form onSubmit={handleSubscribe} className="flex gap-2">
-              <input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                required
-                className="flex-1 px-4 py-2.5 rounded-bluum bg-white/60 border border-black/10 text-sm text-bluum-text placeholder-bluum-text-muted focus:outline-none focus:ring-2 focus:ring-bluum-text/20 transition"
-              />
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-bluum bg-bluum-text text-white text-sm font-medium hover:bg-bluum-accent-hover transition-colors"
+    <footer className="bg-[#c8dae8] py-16 text-[#24201F]">
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+        <div className="flex flex-col">
+          {/* Footer Block List */}
+          <div className="flex flex-col lg:flex-row lg:justify-between gap-12 lg:gap-10">
+            {/* Block: Newsletter */}
+            <div className="flex flex-col gap-6 lg:w-[32%]">
+              <Link to="/">
+                <img src={bluumLogo} alt="Bluum" className="w-[300px]" />
+              </Link>
+              <div className="text-[18px] text-[#24201F] leading-relaxed">
+                <p>Stay in the loop on the latest products and discounts.</p>
+              </div>
+              <form
+                onSubmit={handleSubscribe}
+                className="relative w-full max-w-[340px] mt-2"
               >
-                Join
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="E-mail"
+                  required
+                  className="w-full bg-transparent border border-[#24201F]/30 rounded-[6px] px-4 py-3.5 text-[16px] text-[#24201F] placeholder-[#24201F]/70 focus:outline-none focus:border-[#24201F]"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#24201F] hover:opacity-75 transition-opacity"
+                >
+                  <svg
+                    width="6"
+                    height="10"
+                    viewBox="0 0 6 10"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                  >
+                    <path d="M1 1L5 5L1 9" />
+                  </svg>
+                </button>
+              </form>
+            </div>
 
-      {/* Bottom Bar */}
-      <div className="border-t border-black/8">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-bluum-text-muted">
-            © {new Date().getFullYear()} Bluum Peptides. All rights reserved.
-          </p>
-          <p className="text-xs text-bluum-text-muted">
-            For research use only. Not for human consumption.
-          </p>
+            {/* Block: Menu 1 */}
+            <div>
+              <ul className="flex flex-col gap-3">
+                {[
+                  { href: "/shop", label: "Shop" },
+                  { href: "/contact", label: "Contact Us" },
+                  { href: "/policies/terms", label: "Terms of Service" },
+                  { href: "/privacy-choices", label: "Your privacy choices" },
+                  { href: "/track", label: "Track Your Order" },
+                ].map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      to={link.href}
+                      className="text-[20px] font-medium inline-block hover:opacity-75 transition-opacity break-all"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Block: Menu 2 */}
+            <div>
+              <ul className="flex flex-col gap-3">
+                {[
+                  { href: "/policies/privacy", label: "Privacy Policy" },
+                  { href: "/policies/refunds", label: "Returns & Refunds" },
+                  { href: "/pages/waiver", label: "Waiver Agreement" },
+                  { href: "/policies/shipping", label: "Shipping Policy" },
+                  {
+                    href: "/pages/payment-policy",
+                    label: "Payment & Billing Policy",
+                  },
+                ].map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      to={link.href}
+                      className="text-[20px] font-medium inline-block hover:opacity-75 transition-opacity break-all"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Block: Text containing Contact Info */}
+            <div className="lg:w-[22%]">
+              <div className="text-[20px] text-[#24201F] leading-relaxed">
+                <p>
+                  <strong>Phone: </strong>
+                  <br />
+                  (737) 255-8783
+                  <br />
+                  <br />
+                  <strong>Address: </strong>
+                  <br />
+                  30 N Gould St Ste N <br />
+                  Sheridan, WY 82801
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Footer Aside */}
+          <div className="mt-16 lg:mt-24 flex flex-col gap-6">
+            <div className="flex items-center gap-5 text-[#24201F]">
+              <a
+                href="https://wa.me/15129032399"
+                aria-label="WhatsApp"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:opacity-75 transition-opacity"
+              >
+                <svg
+                  width="27"
+                  height="27"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M19.354 4.552a10.336 10.336 0 0 0-7.36-3.052C6.257 1.5 1.588 6.168 1.586 11.905a10.383 10.383 0 0 0 1.39 5.202L1.5 22.5l5.516-1.447c1.52.83 3.232 1.266 4.973 1.266h.004c5.736 0 10.404-4.668 10.406-10.405a10.342 10.342 0 0 0-3.045-7.362Zm-7.36 16.01h-.004a8.639 8.639 0 0 1-4.402-1.205l-.316-.188-3.274.859.874-3.192-.206-.327a8.626 8.626 0 0 1-1.322-4.603c.002-4.769 3.882-8.649 8.653-8.649a8.59 8.59 0 0 1 6.115 2.537 8.596 8.596 0 0 1 2.53 6.119c-.002 4.769-3.881 8.649-8.649 8.649Zm4.744-6.477c-.26-.13-1.539-.76-1.777-.846-.239-.087-.412-.13-.585.13s-.672.846-.823 1.02c-.152.173-.304.195-.564.064-.26-.13-1.097-.404-2.09-1.29-.773-.69-1.295-1.54-1.447-1.801-.152-.26-.016-.401.114-.53.116-.117.26-.304.39-.456.13-.152.173-.26.26-.434.087-.173.043-.325-.022-.455s-.584-1.41-.802-1.93c-.21-.508-.425-.439-.584-.447a10.498 10.498 0 0 0-.499-.01.955.955 0 0 0-.693.326c-.239.26-.91.89-.91 2.169 0 1.28.931 2.516 1.061 2.69.13.174 1.834 2.8 4.442 3.926.62.268 1.105.428 1.482.548.623.198 1.19.17 1.638.103.5-.074 1.538-.629 1.755-1.236.216-.607.216-1.128.151-1.236-.064-.109-.238-.174-.498-.304v-.001Z" />
+                </svg>
+              </a>
+              <a
+                href="mailto:hello@bluumpeptides.com"
+                aria-label="Email"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:opacity-75 transition-opacity"
+              >
+                <svg
+                  width="22"
+                  height="17"
+                  viewBox="0 0 18 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path
+                    clipRule="evenodd"
+                    d="M1 2.5A1.5 1.5 0 0 1 2.5 1h13A1.5 1.5 0 0 1 17 2.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 1 11.5v-9Z"
+                  ></path>
+                  <path d="m16 2-5.61 4.506c-.82.659-1.96.659-2.78 0L2 2"></path>
+                </svg>
+              </a>
+            </div>
+            <div>
+              <p className="text-[14px]">© 2026, Bluum</p>
+            </div>
+          </div>
         </div>
       </div>
     </footer>
-  )
-}
+  );
+};
 
-export default Footer
+export default Footer;
