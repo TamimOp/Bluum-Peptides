@@ -64,6 +64,11 @@ body {
   100% { background-position: -200% 0; }
 }
 
+/* ── Custom Cursors ── */
+.cursor-close-outside {
+  cursor: url('./assets/cursor-close.svg') 28 28, pointer;
+}
+
 /* ── Drawer overlay ── */
 .drawer-overlay {
   position: fixed;
