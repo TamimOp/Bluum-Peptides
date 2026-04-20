@@ -1,52 +1,74 @@
-import { useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { getProductByHandle, getRelatedProducts } from '../api/products'
-import useCartStore from '../store/cartStore'
-import { formatPrice } from '../lib/utils'
-import FAQAccordion from '../components/home/FAQAccordion'
-import ProductCard from '../components/product/ProductCard'
+import { useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { getProductByHandle, getRelatedProducts } from "../api/products";
+import useCartStore from "../store/cartStore";
+import { formatPrice } from "../lib/utils";
+import FAQAccordion from "../components/home/FAQAccordion";
+import ProductCard from "../components/product/ProductCard";
+
+const BUNDLES = [
+  { qty: 1, label: "Buy 1", sub: "Standard", discount: 0, popular: false },
+  { qty: 3, label: "Buy 3", sub: "Save 5%", discount: 0.05, popular: true },
+  { qty: 6, label: "Buy 6+", sub: "Save 10%", discount: 0.1, popular: false },
+];
+
+import badge30Day from "../assets/badge-30-day-grey.svg";
+import badge100 from "../assets/badge-100-grey.svg";
+import badgeReturns from "../assets/badge-easy-return-grey.svg";
+import badgeSecure from "../assets/badge-secure-grey.svg";
+import badgeShipping from "../assets/badge-shipping-grey.svg";
+import badgeThirdParty from "../assets/badge-third-party-grey.svg";
+import badgeTracking from "../assets/badge-tracking-grey.svg";
 
 const ProductDetail = () => {
-  const { slug } = useParams()
-  const product = getProductByHandle(slug)
-  const { addItem } = useCartStore()
-  const [selectedVariant, setSelectedVariant] = useState(0)
-  const [selectedImage, setSelectedImage] = useState(0)
-  const [quantity, setQuantity] = useState(1)
+  const { slug } = useParams();
+  const product = getProductByHandle(slug);
+  const { addItem } = useCartStore();
+  const [selectedVariant, setSelectedVariant] = useState(0);
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [selectedBundle, setSelectedBundle] = useState(0);
 
   if (!product) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-heading-2 text-bluum-text mb-3">Product not found</h2>
-          <Link to="/shop" className="text-sm text-bluum-text-secondary underline">Back to shop</Link>
+          <h2 className="text-heading-2 text-bluum-text mb-3">
+            Product not found
+          </h2>
+          <Link
+            to="/shop"
+            className="text-sm text-bluum-text-secondary underline"
+          >
+            Back to shop
+          </Link>
         </div>
       </div>
-    )
+    );
   }
 
-  const variant = product.variants[selectedVariant]
-  const relatedProducts = getRelatedProducts(product.handle, 4)
+  const variant = product.variants[selectedVariant];
+  const relatedProducts = getRelatedProducts(product.handle, 4);
+  const unitPrice = parseFloat(variant.price.amount);
 
   const handleAddToCart = () => {
-    addItem(product, variant, quantity)
-  }
+    const bundle = BUNDLES[selectedBundle];
+    addItem(product, variant, bundle.qty);
+  };
+
+  const guarantees = [
+    { icon: badge30Day, label: "Money Back\nGuarantee" },
+    { icon: badge100, label: "Satisfaction\nGuarantee" },
+    { icon: badgeReturns, label: "Easy\nReturns" },
+    { icon: badgeSecure, label: "Secure\nOrdering" },
+    { icon: badgeShipping, label: "2-Day\nShipping" },
+    { icon: badgeThirdParty, label: "Third Party\nTested" },
+    { icon: badgeTracking, label: "Batch & Lot\nTracking" },
+  ];
 
   return (
     <div className="min-h-screen">
-      {/* Breadcrumb */}
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-4">
-        <nav className="flex items-center gap-2 text-xs text-bluum-text-muted">
-          <Link to="/" className="hover:text-bluum-text transition-colors">Home</Link>
-          <span>/</span>
-          <Link to="/shop" className="hover:text-bluum-text transition-colors">Shop</Link>
-          <span>/</span>
-          <span className="text-bluum-text">{product.title}</span>
-        </nav>
-      </div>
-
       {/* Product Content */}
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 pb-16">
+      <div className="max-w-[1300px] mx-auto px-6 lg:px-10 py-10 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
           {/* Images */}
           <div>
@@ -64,10 +86,16 @@ const ProductDetail = () => {
                     key={i}
                     onClick={() => setSelectedImage(i)}
                     className={`w-20 h-20 rounded-bluum overflow-hidden border-2 transition-colors ${
-                      i === selectedImage ? 'border-bluum-text' : 'border-transparent hover:border-bluum-border'
+                      i === selectedImage
+                        ? "border-bluum-text"
+                        : "border-transparent hover:border-bluum-border"
                     }`}
                   >
-                    <img src={img.url} alt={img.altText} className="w-full h-full object-cover" />
+                    <img
+                      src={img.url}
+                      alt={img.altText}
+                      className="w-full h-full object-cover"
+                    />
                   </button>
                 ))}
               </div>
@@ -76,34 +104,75 @@ const ProductDetail = () => {
 
           {/* Product Info */}
           <div className="lg:py-4">
-            <span className="text-xs font-medium text-bluum-text-muted uppercase tracking-wider">{product.productType}</span>
-            <h1 className="text-heading-1 text-bluum-text mt-2 mb-4">{product.title}</h1>
-            
-            <div className="flex items-baseline gap-3 mb-6">
-              <span className="text-2xl font-semibold text-bluum-text">
-                {formatPrice(variant.price.amount)}
-              </span>
-              {variant.compareAtPrice && (
-                <span className="text-lg text-bluum-text-muted line-through">
-                  {formatPrice(variant.compareAtPrice.amount)}
+            <h1 className="text-heading-1 text-bluum-text mb-3">
+              {product.title}
+            </h1>
+
+            {/* Lab Badges */}
+            {product.coa && (
+              <div className="flex flex-wrap gap-2 mb-8">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2] text-[11px] font-medium text-bluum-text">
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-bluum-text-muted"
+                  >
+                    <path d="M5 8h14M5 8a2 2 0 1 0 0-4h14a2 2 0 1 0 0 4M5 8l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2L19 8" />
+                  </svg>
+                  Batch #{product.coa.batchNumber}
                 </span>
-              )}
-            </div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2] text-[11px] font-medium text-bluum-text">
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-bluum-text-muted"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  Report #{product.coa.reportNumber}
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2] text-[11px] font-medium text-bluum-text">
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-bluum-text-muted"
+                  >
+                    <path d="M20 14V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5M20 14l-8-8M20 14h-5v-5" />
+                  </svg>
+                  Tested at {product.coa.purity} purity
+                </span>
+              </div>
+            )}
 
             {/* Variant Selector */}
             {product.variants.length > 1 && (
               <div className="mb-6">
-                <p className="text-sm font-medium text-bluum-text mb-3">Size</p>
+                <p className="text-[17px] text-[#191919] mb-3">
+                  Size: {variant.title}
+                </p>
                 <div className="flex gap-2">
                   {product.variants.map((v, i) => (
                     <button
                       key={v.id}
-                      onClick={() => { setSelectedVariant(i); }}
-                      className={`px-5 py-2.5 rounded-bluum text-sm font-medium transition-all ${
+                      onClick={() => setSelectedVariant(i)}
+                      className={`px-6 py-2.5 rounded-[8px] border text-sm transition-all ${
                         i === selectedVariant
-                          ? 'bg-bluum-text text-white shadow-sm'
-                          : 'bg-bluum-bg-alt text-bluum-text hover:bg-bluum-bg-card'
-                      } ${!v.availableForSale ? 'opacity-40 line-through cursor-not-allowed' : ''}`}
+                          ? "border-[#111] text-[#111]"
+                          : "border-[#eaeaea] text-[#666] hover:border-[#ccc]"
+                      } ${!v.availableForSale ? "opacity-40 line-through cursor-not-allowed" : ""}`}
                       disabled={!v.availableForSale}
                     >
                       {v.title}
@@ -113,109 +182,189 @@ const ProductDetail = () => {
               </div>
             )}
 
-            {/* Quantity */}
-            <div className="mb-6">
-              <p className="text-sm font-medium text-bluum-text mb-3">Quantity</p>
-              <div className="inline-flex items-center border border-bluum-border rounded-bluum overflow-hidden">
-                <button
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="w-11 h-11 flex items-center justify-center text-bluum-text-secondary hover:text-bluum-text hover:bg-bluum-bg-alt transition-colors"
-                >
-                  −
-                </button>
-                <span className="w-12 h-11 flex items-center justify-center text-sm font-medium text-bluum-text border-x border-bluum-border">
-                  {quantity}
-                </span>
-                <button
-                  onClick={() => setQuantity(quantity + 1)}
-                  className="w-11 h-11 flex items-center justify-center text-bluum-text-secondary hover:text-bluum-text hover:bg-bluum-bg-alt transition-colors"
-                >
-                  +
-                </button>
-              </div>
+            {/* Bundle Pricing Boxes */}
+            <div className="grid grid-cols-3 gap-3 mb-6">
+              {BUNDLES.map((bundle, i) => {
+                const original = unitPrice * bundle.qty;
+                const total = original * (1 - bundle.discount);
+                const isActive = i === selectedBundle;
+                return (
+                  <button
+                    key={bundle.qty}
+                    onClick={() => setSelectedBundle(i)}
+                    disabled={!variant.availableForSale}
+                    className={`relative flex flex-col items-center justify-start text-center rounded-[8px] py-4 px-2 border transition-all cursor-pointer ${
+                      isActive
+                        ? "border-[1.5px] border-[#111] bg-white"
+                        : "border border-[#eaeaea] bg-white hover:border-[#ccc]"
+                    } ${!variant.availableForSale ? "opacity-50 pointer-events-none" : ""}`}
+                  >
+                    {bundle.popular && (
+                      <span className="absolute -top-[10px] left-1/2 -translate-x-1/2 bg-[#C8DAE8] text-[#111] text-[11px] font-semibold px-2.5 py-[3px] rounded-[4px] whitespace-nowrap">
+                        Popular
+                      </span>
+                    )}
+                    {/* Radio indicator */}
+                    <span
+                      className={`w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center mb-2.5 ${isActive ? "border-[#111]" : "border-[#ccc]"}`}
+                    >
+                      <span
+                        className={`w-[10px] h-[10px] rounded-full bg-[#111] transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`}
+                      />
+                    </span>
+                    <span className="text-[14.5px] font-medium text-[#111] leading-5 mb-0.5">
+                      {bundle.label}
+                    </span>
+                    <span className="text-[11.5px] text-[#666] leading-[14.5px]">
+                      {bundle.sub}
+                    </span>
+                    {bundle.qty === 1 ? (
+                      <span className="text-[15px] font-bold text-[#111] mt-3 block">
+                        {!variant.availableForSale
+                          ? "Sold Out"
+                          : `$${unitPrice.toFixed(2)}`}
+                      </span>
+                    ) : (
+                      <>
+                        <span className="text-[15px] font-bold text-[#111] mt-3 block">
+                          {!variant.availableForSale
+                            ? "N/A"
+                            : `$${total.toFixed(2)}`}
+                        </span>
+                        <span className="text-[11px] text-[#999] line-through h-[14px]">
+                          {!variant.availableForSale
+                            ? ""
+                            : `$${original.toFixed(2)}`}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Add to Cart */}
             <button
               onClick={handleAddToCart}
               disabled={!variant.availableForSale}
-              className="w-full py-4 rounded-bluum bg-bluum-text text-white font-medium text-[15px] hover:bg-bluum-accent-hover transition-all duration-300 hover:shadow-lg disabled:opacity-40 disabled:cursor-not-allowed mb-4"
+              className="w-full py-[18px] rounded-[8px] bg-[#C8DAE8] text-[#111] font-semibold text-[16px] hover:bg-[#b0c8db] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed mb-5"
             >
-              {variant.availableForSale ? 'Add to Cart' : 'Sold Out'}
+              {variant.availableForSale ? "Add to cart" : "Sold Out"}
             </button>
 
-            {/* Trust Badges */}
-            <div className="grid grid-cols-3 gap-3 mb-8">
-              {[
-                { icon: '🔬', label: 'Lab Tested' },
-                { icon: '🔒', label: 'Secure Payment' },
-                { icon: '🚚', label: 'Fast Shipping' },
-              ].map((badge, i) => (
-                <div key={i} className="flex flex-col items-center gap-1.5 p-3 rounded-bluum bg-bluum-bg-alt text-center">
-                  <span className="text-lg">{badge.icon}</span>
-                  <span className="text-[11px] font-medium text-bluum-text-secondary">{badge.label}</span>
+            {/* Guarantee Icons */}
+            <div className="flex flex-wrap justify-between gap-y-4 mb-6">
+              {guarantees.map((g, idx) => (
+                <div
+                  key={idx}
+                  className="flex flex-col items-center gap-1.5 w-[13%] min-w-[52px]"
+                >
+                  <img
+                    src={g.icon}
+                    alt={g.label.replace("\n", " ")}
+                    className="w-10 h-10 object-contain"
+                  />
+                  <span className="text-[9px] text-center text-[#555] leading-tight whitespace-pre-line font-medium">
+                    {g.label}
+                  </span>
                 </div>
               ))}
             </div>
 
-            {/* Description */}
-            <div className="border-t border-bluum-border pt-6 mb-6">
-              <h3 className="text-sm font-semibold text-bluum-text mb-3">Description</h3>
-              <div className="text-sm text-bluum-text-secondary leading-relaxed" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
+            {/* Research Use Only */}
+            <div className="bg-[#f5f5f5] rounded-[16px] p-6 text-center lg:text-left">
+              <p className="text-sm font-bold text-[#111] mb-2.5 tracking-wide uppercase">
+                RESEARCH USE ONLY
+              </p>
+              <p className="text-[14.5px] text-[#444] leading-[1.6]">
+                These compounds are NOT intended for human consumption, clinical
+                use, or veterinary applications. We are not affiliated with any
+                pharmaceutical companies or their commercial medications. By
+                placing an order, you certify these materials will be used
+                exclusively for in vitro testing and laboratory experimentation
+                only. Bodily introduction of any kind into humans or animals is
+                strictly forbidden by law. This product should only be handled
+                by licensed, qualified professionals. This product is not a
+                drug, food, or cosmetic and may not be misbranded, misused or
+                mislabeled as a drug, food or cosmetic.
+              </p>
             </div>
-
-            {/* Specs Table */}
-            {product.specs && (
-              <div className="border-t border-bluum-border pt-6 mb-6">
-                <h3 className="text-sm font-semibold text-bluum-text mb-3">Product Specifications</h3>
-                <div className="space-y-2">
-                  {Object.entries(product.specs).map(([key, value]) => (
-                    <div key={key} className="flex justify-between py-2 border-b border-bluum-border last:border-0">
-                      <span className="text-xs font-medium text-bluum-text-secondary capitalize">
-                        {key.replace(/([A-Z])/g, ' $1').trim()}
-                      </span>
-                      <span className="text-xs text-bluum-text font-medium text-right max-w-[60%]">{value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* COA */}
-            {product.coa && (
-              <div className="border-t border-bluum-border pt-6">
-                <h3 className="text-sm font-semibold text-bluum-text mb-3">Certificate of Analysis</h3>
-                <div className="bg-bluum-bg-alt rounded-bluum-lg p-4">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <p className="text-[11px] text-bluum-text-muted uppercase tracking-wider">Batch #</p>
-                      <p className="text-sm font-medium text-bluum-text mt-0.5">{product.coa.batchNumber}</p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] text-bluum-text-muted uppercase tracking-wider">Report #</p>
-                      <p className="text-sm font-medium text-bluum-text mt-0.5">{product.coa.reportNumber}</p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] text-bluum-text-muted uppercase tracking-wider">Purity</p>
-                      <p className="text-sm font-semibold text-green-700 mt-0.5">{product.coa.purity}</p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] text-bluum-text-muted uppercase tracking-wider">Lab</p>
-                      <p className="text-sm font-medium text-bluum-text mt-0.5">{product.coa.lab}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </div>
+
+        {/* About Section */}
+        <div className="mt-20 max-w-[972px] mx-auto">
+          <h2 className="text-[28px] md:text-[32px] font-bold text-[#111] mb-6 tracking-tight">
+            About {product.title}
+          </h2>
+          <div
+            className="text-[16px] text-[#444] leading-[1.8]"
+            dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+          />
+        </div>
+
+        {/* Chemical Formulation Table */}
+        {product.specs && Object.keys(product.specs).length > 0 && (
+          <div className="mt-12 max-w-[972px] mx-auto">
+            <div className="rounded-[12px] overflow-hidden border border-white">
+              <table
+                className="w-full border-collapse"
+                style={{ borderSpacing: 0 }}
+              >
+                <tbody>
+                  {Object.entries(product.specs).map(([key, value], i) => (
+                    <tr
+                      key={key}
+                      className="border-b border-white last:border-0 hover:bg-black/5 transition-colors"
+                    >
+                      <th className="text-left text-[14px] font-semibold text-[#111] px-6 py-4 w-[280px] bg-[#C8DAE8]/60 align-top">
+                        {key
+                          .replace(/([A-Z])/g, " $1")
+                          .trim()
+                          .replace(/^./, (str) => str.toUpperCase())}
+                      </th>
+                      <td className="text-[14.5px] text-[#222] px-6 py-4 bg-[#C8DAE8]/20 align-top leading-relaxed">
+                        {value}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <div className="mt-20 pt-12 border-t border-bluum-border">
-            <h2 className="text-heading-2 text-bluum-text mb-8">Related Products</h2>
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-[32px] md:text-[40px] leading-tight tracking-tight font-medium text-bluum-text">
+                Related Peptides
+              </h2>
+              <Link
+                to="/shop"
+                className="group hidden sm:inline-flex items-center justify-center px-[22px] py-[10px] bg-[#EEEDEB] hover:bg-[#E2E1DE] text-[#24201F] rounded-full text-[18px] md:text-[20px] font-medium transition-all"
+              >
+                <span>Shop All Peptides</span>
+                <span className="max-w-0 opacity-0 group-hover:max-w-[20px] group-hover:ml-1.5 group-hover:opacity-100 transition-all duration-300 ease-out flex items-center overflow-hidden">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </span>
+              </Link>
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 lg:gap-6">
-              {relatedProducts.map(p => (
+              {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
@@ -226,7 +375,7 @@ const ProductDetail = () => {
       {/* FAQ */}
       <FAQAccordion />
     </div>
-  )
-}
+  );
+};
 
-export default ProductDetail
+export default ProductDetail;
