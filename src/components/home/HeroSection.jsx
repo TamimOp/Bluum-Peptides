@@ -35,7 +35,7 @@ const HeroSection = () => {
           Peptides,{" "}
           <span
             className="italic font-normal"
-            style={{ fontFamily: "LibreBaskerville, serif" }}
+            style={{ fontFamily: "'Libre Baskerville', serif" }}
           >
             delivered
           </span>
@@ -54,7 +54,7 @@ const HeroSection = () => {
           <img
             src={homeImage}
             alt="Bluum Peptides Product"
-            className="w-full h-auto rounded-[24px] shadow-sm object-cover"
+            className="w-full h-auto max-h-[400px] sm:max-h-[500px] lg:max-h-[640px] xl:max-h-[720px] rounded-[24px] shadow-sm object-cover"
           />
         </div>
 
@@ -67,7 +67,7 @@ const HeroSection = () => {
             Lab-tested{" "}
             <span
               className="italic"
-              style={{ fontFamily: "LibreBaskerville, serif" }}
+              style={{ fontFamily: "'Libre Baskerville', serif" }}
             >
               before
             </span>{" "}
