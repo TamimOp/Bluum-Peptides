@@ -1,77 +1,63 @@
-import { useState } from 'react'
+import { useState } from "react";
 
 const Contact = () => {
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
-  const [submitted, setSubmitted] = useState(false)
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
 
-  const handleChange = (e) => setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
+  const handleChange = (e) =>
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = (e) => {
-    e.preventDefault()
-    setSubmitted(true)
-  }
+    e.preventDefault();
+    // Handle submission optionally
+  };
 
   return (
-    <div className="min-h-screen">
-      <section className="bg-bluum-bg-alt py-20 lg:py-28">
-        <div className="max-w-[600px] mx-auto px-6 lg:px-10 text-center">
-          <h1 className="text-heading-1 text-bluum-text mb-4">Contact Us</h1>
-          <p className="text-sm text-bluum-text-secondary">
-            Have a question? We're here to help. Fill out the form below and we'll get back to you within 24 hours.
-          </p>
-        </div>
-      </section>
+    <div className="p-16 lg:p-20 bg-bluum-bg">
+      <h1 className="text-center text-[48px] font-semibold text-bluum-text mb-6">
+        Contact Us
+      </h1>
 
-      <section className="py-16 lg:py-24">
-        <div className="max-w-[600px] mx-auto px-6 lg:px-10">
-          {submitted ? (
-            <div className="text-center py-12 animate-fade-in">
-              <div className="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-5">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </div>
-              <h2 className="text-heading-3 text-bluum-text mb-2">Message Sent!</h2>
-              <p className="text-sm text-bluum-text-secondary">We'll get back to you within 24 hours.</p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-bluum-text mb-1.5">Name</label>
-                  <input name="name" value={form.name} onChange={handleChange} required className="w-full px-4 py-3 rounded-bluum border border-bluum-border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-bluum-text/15" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-bluum-text mb-1.5">Email</label>
-                  <input name="email" type="email" value={form.email} onChange={handleChange} required className="w-full px-4 py-3 rounded-bluum border border-bluum-border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-bluum-text/15" />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-bluum-text mb-1.5">Subject</label>
-                <input name="subject" value={form.subject} onChange={handleChange} required className="w-full px-4 py-3 rounded-bluum border border-bluum-border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-bluum-text/15" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-bluum-text mb-1.5">Message</label>
-                <textarea name="message" value={form.message} onChange={handleChange} rows={6} required className="w-full px-4 py-3 rounded-bluum border border-bluum-border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-bluum-text/15 resize-none" />
-              </div>
-              <button type="submit" className="w-full py-3.5 rounded-bluum bg-bluum-text text-white font-medium text-[15px] hover:bg-bluum-accent-hover transition-colors">
-                Send Message
-              </button>
-            </form>
-          )}
-
-          <div className="mt-12 pt-8 border-t border-bluum-border">
-            <h3 className="text-sm font-semibold text-bluum-text mb-4">Other ways to reach us</h3>
-            <div className="space-y-3">
-              <p className="text-sm text-bluum-text-secondary">📧 support@bluumpeptides.com</p>
-              <p className="text-sm text-bluum-text-secondary">📍 United States</p>
-              <p className="text-sm text-bluum-text-secondary">⏰ Mon–Fri, 9am–5pm EST</p>
-            </div>
+      <div className="max-w-[758.33px] mx-auto bg-[#ebebeb] rounded-[20px] px-6 py-6 md:px-12 md:py-10">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input
+              name="name"
+              placeholder="Name"
+              value={form.name}
+              onChange={handleChange}
+              className="w-full px-5 py-4 rounded-[6px] bg-[#fffdfa] text-[20px] text-bluum-text placeholder:text-[#888] focus:outline-none focus:ring-2 focus:ring-bluum-text/10 transition-shadow"
+            />
+            <input
+              name="email"
+              type="email"
+              placeholder="E-mail"
+              value={form.email}
+              onChange={handleChange}
+              className="w-full px-5 py-4 rounded-[6px] bg-[#fffdfa] text-[20px] text-bluum-text placeholder:text-[#888] focus:outline-none focus:ring-2 focus:ring-bluum-text/10 transition-shadow"
+            />
           </div>
-        </div>
-      </section>
-    </div>
-  )
-}
 
-export default Contact
+          <textarea
+            name="message"
+            placeholder="Message"
+            value={form.message}
+            onChange={handleChange}
+            rows={4}
+            className="w-full pt-[24px] px-[20px] pb-[8px] rounded-[6px] bg-[#fffdfa] text-[20px] text-bluum-text placeholder:text-[#888] focus:outline-none focus:ring-2 focus:ring-bluum-text/10 transition-shadow resize-y"
+          />
+
+          <div className="mt-4 text-center">
+            <button
+              type="submit"
+              className="px-10 py-3.5 rounded-[9px] bg-bluum-footer text-bluum-text text-[20px] font-semibold hover:brightness-95 transition-all"
+            >
+              Send message
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default Contact;
