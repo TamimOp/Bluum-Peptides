@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { getProductByHandle, getRelatedProducts } from "../api/products";
+import { useProductBySlugQuery, useProductsQuery } from "../api/woocommerce";
 import useCartStore from "../store/cartStore";
 import { formatPrice } from "../lib/utils";
 import FAQAccordion from "../components/home/FAQAccordion";
@@ -22,11 +22,20 @@ import badgeTracking from "../assets/badge-tracking-grey.svg";
 
 const ProductDetail = () => {
   const { slug } = useParams();
-  const product = getProductByHandle(slug);
+  const { data: product, isLoading } = useProductBySlugQuery(slug);
+  const { data: allProducts = [] } = useProductsQuery();
   const { addItem } = useCartStore();
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedBundle, setSelectedBundle] = useState(0);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-sm text-bluum-text-secondary">Loading product...</p>
+      </div>
+    );
+  }
 
   if (!product) {
     return (
@@ -47,7 +56,9 @@ const ProductDetail = () => {
   }
 
   const variant = product.variants[selectedVariant];
-  const relatedProducts = getRelatedProducts(product.handle, 4);
+  const relatedProducts = allProducts
+    .filter((p) => p.handle !== product.handle && p.availableForSale)
+    .slice(0, 4);
   const unitPrice = parseFloat(variant.price.amount);
 
   const handleAddToCart = () => {

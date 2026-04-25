@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { products } from "../api/products";
+import { useProductsQuery } from "../api/woocommerce";
 import useFilterStore from "../store/filterStore";
 import ProductGrid from "../components/product/ProductGrid";
 
@@ -12,6 +12,7 @@ const sortOptions = [
 
 const Shop = () => {
   const { inStockOnly, sortBy, setInStockOnly, setSortBy } = useFilterStore();
+  const { data: products = [], isLoading, isError } = useProductsQuery();
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
@@ -44,7 +45,31 @@ const Shop = () => {
     }
 
     return result;
-  }, [inStockOnly, sortBy]);
+  }, [products, inStockOnly, sortBy]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-10 lg:py-14">
+          <p className="text-sm text-bluum-text-secondary">
+            Loading products...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-10 lg:py-14">
+          <p className="text-sm text-bluum-text-secondary">
+            Unable to load products right now.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white">

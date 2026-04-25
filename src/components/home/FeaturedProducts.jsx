@@ -1,10 +1,10 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import ProductCard from "../product/ProductCard";
-import { getFeaturedProducts } from "../../api/products";
+import { useFeaturedProductsQuery } from "../../api/woocommerce";
 
 const FeaturedProducts = () => {
-  const products = getFeaturedProducts();
+  const { data: products = [], isLoading } = useFeaturedProductsQuery(10);
   const scrollRef = useRef(null);
 
   const scrollLeft = () => {
@@ -88,6 +88,13 @@ const FeaturedProducts = () => {
           className="flex flex-nowrap overflow-x-auto snap-x snap-mandatory scrollbar-hide carousel-track gap-4 lg:gap-6"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
+          {isLoading && (
+            <div className="snap-start shrink-0 carousel-item">
+              <div className="aspect-square rounded-[16px] bg-[#F3F2EF] flex items-center justify-center text-sm text-bluum-text-secondary">
+                Loading...
+              </div>
+            </div>
+          )}
           {products.map((product, index) => (
             <div key={product.id} className="snap-start shrink-0 carousel-item">
               <ProductCard product={product} />
