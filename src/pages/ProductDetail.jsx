@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useProductBySlugQuery, useProductsQuery } from "../api/woocommerce";
 import useCartStore from "../store/cartStore";
@@ -28,6 +28,34 @@ const ProductDetail = () => {
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedBundle, setSelectedBundle] = useState(0);
+
+  const aboutHtml = useMemo(() => {
+    const rawHtml = product?.descriptionHtml || "";
+    if (!rawHtml || typeof DOMParser === "undefined") return rawHtml;
+
+    try {
+      const doc = new DOMParser().parseFromString(rawHtml, "text/html");
+      const firstParagraph = doc.querySelector("p");
+      const firstText = firstParagraph?.textContent
+        ?.replace(/\s+/g, " ")
+        .trim();
+      const normalizedTitle = (product?.title || "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (
+        firstText &&
+        normalizedTitle &&
+        firstText.toLowerCase() === `about ${normalizedTitle}`.toLowerCase()
+      ) {
+        firstParagraph.remove();
+      }
+
+      return doc.body.innerHTML;
+    } catch {
+      return rawHtml;
+    }
+  }, [product?.descriptionHtml, product?.title]);
 
   if (isLoading) {
     return (
@@ -75,6 +103,14 @@ const ProductDetail = () => {
     { icon: badgeThirdParty, label: "Third Party\nTested" },
     { icon: badgeTracking, label: "Batch & Lot\nTracking" },
   ];
+
+  const formatSpecLabel = (key) => {
+    if (key.includes(" ")) return key;
+    return key
+      .replace(/([A-Z])/g, " $1")
+      .trim()
+      .replace(/^./, (str) => str.toUpperCase());
+  };
 
   return (
     <div className="min-h-screen">
@@ -310,7 +346,7 @@ const ProductDetail = () => {
           </h2>
           <div
             className="text-[16px] text-[#444] leading-[1.8]"
-            dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+            dangerouslySetInnerHTML={{ __html: aboutHtml }}
           />
         </div>
 
@@ -329,10 +365,7 @@ const ProductDetail = () => {
                       className="border-b border-white last:border-0 hover:bg-black/5 transition-colors"
                     >
                       <th className="text-left text-[14px] font-semibold text-[#111] px-6 py-4 w-[280px] bg-[#C8DAE8]/60 align-top">
-                        {key
-                          .replace(/([A-Z])/g, " $1")
-                          .trim()
-                          .replace(/^./, (str) => str.toUpperCase())}
+                        {formatSpecLabel(key)}
                       </th>
                       <td className="text-[14.5px] text-[#222] px-6 py-4 bg-[#C8DAE8]/20 align-top leading-relaxed">
                         {value}

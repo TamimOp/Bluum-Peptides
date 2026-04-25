@@ -14,6 +14,52 @@ const htmlToPlain = (html = "") =>
     .replace(/\s+/g, " ")
     .trim();
 
+const extractAboutAndSpecsFromHtml = (descriptionHtml = "") => {
+  if (!descriptionHtml || typeof DOMParser === "undefined") {
+    return { aboutHtml: descriptionHtml, specs: null };
+  }
+
+  try {
+    const doc = new DOMParser().parseFromString(descriptionHtml, "text/html");
+
+    const specsEntries = [];
+    doc.querySelectorAll("table tr").forEach((row) => {
+      const key = row.querySelector("th")?.textContent?.trim();
+      const value = row
+        .querySelector("td")
+        ?.textContent?.replace(/\s+/g, " ")
+        .trim();
+
+      if (key && value) {
+        specsEntries.push([key, value]);
+      }
+    });
+
+    const specs =
+      specsEntries.length > 0 ? Object.fromEntries(specsEntries) : null;
+
+    doc.querySelectorAll("table").forEach((node) => node.remove());
+    doc.querySelectorAll("h1, h2").forEach((node) => node.remove());
+
+    const aboutParts = [];
+    doc.querySelectorAll("p").forEach((p) => {
+      const content = p.innerHTML?.trim();
+      if (content) {
+        aboutParts.push(`<p>${content}</p>`);
+      }
+    });
+
+    const aboutHtml = aboutParts.join("");
+
+    return {
+      aboutHtml: aboutHtml || descriptionHtml,
+      specs,
+    };
+  } catch {
+    return { aboutHtml: descriptionHtml, specs: null };
+  }
+};
+
 const centsToAmountString = (cents = "0", currencyMinorUnit = 2) => {
   const divisor = Math.pow(10, currencyMinorUnit);
   const amount = Number(cents || 0) / divisor;
@@ -21,6 +67,8 @@ const centsToAmountString = (cents = "0", currencyMinorUnit = 2) => {
 };
 
 const normalizeStoreProduct = (product) => {
+  const content = product.description || "";
+  const extracted = extractAboutAndSpecsFromHtml(content);
   const minPrice = centsToAmountString(
     product?.prices?.price,
     product?.prices?.currency_minor_unit,
@@ -49,7 +97,7 @@ const normalizeStoreProduct = (product) => {
     description: htmlToPlain(
       product.short_description || product.description || "",
     ),
-    descriptionHtml: product.description || "",
+    descriptionHtml: extracted.aboutHtml,
     vendor: "Bluum Peptides",
     productType: product.categories?.[0]?.name || "Product",
     tags: (product.tags || []).map((tag) => (tag.name || "").toLowerCase()),
@@ -87,7 +135,7 @@ const normalizeStoreProduct = (product) => {
         selectedOptions: [],
       },
     ],
-    specs: null,
+    specs: extracted.specs,
     coa: null,
     customFields: {},
   };
