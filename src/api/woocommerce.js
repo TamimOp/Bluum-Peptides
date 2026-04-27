@@ -161,6 +161,110 @@ const centsToAmountString = (cents = "0", currencyMinorUnit = 2) => {
   return amount.toFixed(currencyMinorUnit);
 };
 
+const normalizeSelectedOptions = ({ attributes = [], variationText = "" }) => {
+  if (Array.isArray(attributes) && attributes.length > 0) {
+    return attributes
+      .map((attribute) => {
+        const name = String(attribute?.name || "").trim();
+        const value = String(attribute?.value || "").trim();
+        return name && value ? { name, value } : null;
+      })
+      .filter(Boolean);
+  }
+
+  if (!variationText) return [];
+
+  return variationText
+    .split(",")
+    .map((pair) => pair.trim())
+    .map((pair) => {
+      const separatorIndex = pair.indexOf(":");
+      if (separatorIndex === -1) return null;
+
+      const name = pair.slice(0, separatorIndex).trim();
+      const value = pair.slice(separatorIndex + 1).trim();
+      return name && value ? { name, value } : null;
+    })
+    .filter(Boolean);
+};
+
+const normalizeVariationProduct = (variation, fallbackCurrencyCode = "USD") => {
+  const currencyMinorUnit = variation?.prices?.currency_minor_unit ?? 2;
+  const currencyCode = variation?.prices?.currency_code || fallbackCurrencyCode;
+  const selectedOptions = normalizeSelectedOptions({
+    attributes: variation?.attributes,
+    variationText: variation?.variation || "",
+  });
+
+  const titleFromOptions = selectedOptions
+    .map((option) => option.value)
+    .join(" / ");
+  const priceAmount = centsToAmountString(
+    variation?.prices?.price,
+    currencyMinorUnit,
+  );
+  const compareAtAmount = variation?.prices?.regular_price
+    ? centsToAmountString(variation.prices.regular_price, currencyMinorUnit)
+    : null;
+  const isInStock =
+    typeof variation?.is_in_stock === "boolean"
+      ? variation.is_in_stock
+      : variation?.stock_status === "instock";
+
+  return {
+    id: String(variation.id),
+    title:
+      titleFromOptions || variation?.variation || variation?.name || "Default",
+    price: { amount: priceAmount, currencyCode },
+    compareAtPrice: compareAtAmount
+      ? { amount: compareAtAmount, currencyCode }
+      : null,
+    availableForSale: Boolean(variation?.is_purchasable) && Boolean(isInStock),
+    quantityAvailable: isInStock ? 999 : 0,
+    selectedOptions,
+  };
+};
+
+const buildPlaceholderVariantsFromProduct = ({
+  product,
+  minPrice,
+  compareAtMinPrice,
+  currencyCode,
+  isInStock,
+}) => {
+  const variationRefs = Array.isArray(product?.variations)
+    ? product.variations
+    : [];
+
+  if (!variationRefs.length) return [];
+
+  return variationRefs.map((variationRef, index) => {
+    const selectedOptions = normalizeSelectedOptions({
+      attributes: variationRef?.attributes,
+      variationText: variationRef?.variation || "",
+    });
+
+    const titleFromOptions = selectedOptions
+      .map((option) => option.value)
+      .join(" / ");
+
+    return {
+      id: String(variationRef?.id || `${product?.id}-variation-${index + 1}`),
+      title:
+        titleFromOptions ||
+        variationRef?.variation ||
+        `${product?.name || "Variant"} ${index + 1}`,
+      price: { amount: minPrice, currencyCode },
+      compareAtPrice: compareAtMinPrice
+        ? { amount: compareAtMinPrice, currencyCode }
+        : null,
+      availableForSale: Boolean(isInStock),
+      quantityAvailable: isInStock ? 999 : 0,
+      selectedOptions,
+    };
+  });
+};
+
 const normalizeStoreProduct = (product, options = {}) => {
   const { includeContent = true } = options;
   const content = includeContent ? product.description || "" : "";
@@ -187,6 +291,13 @@ const normalizeStoreProduct = (product, options = {}) => {
     typeof product?.is_in_stock === "boolean"
       ? product.is_in_stock
       : product?.stock_status === "instock";
+  const placeholderVariants = buildPlaceholderVariantsFromProduct({
+    product,
+    minPrice,
+    compareAtMinPrice,
+    currencyCode,
+    isInStock,
+  });
 
   return {
     id: String(product.id),
@@ -220,25 +331,72 @@ const normalizeStoreProduct = (product, options = {}) => {
       width: image.thumbnail ? undefined : image.width,
       height: image.thumbnail ? undefined : image.height,
     })),
-    variants: [
-      {
-        id: `${product.id}-default`,
-        title: product.prices?.price_range?.max_amount
-          ? "Default"
-          : product.name,
-        price: { amount: minPrice, currencyCode },
-        compareAtPrice: compareAtMinPrice
-          ? { amount: compareAtMinPrice, currencyCode }
-          : null,
-        availableForSale: isInStock,
-        quantityAvailable: isInStock ? 999 : 0,
-        selectedOptions: [],
-      },
-    ],
+    variants:
+      placeholderVariants.length > 0
+        ? placeholderVariants
+        : [
+            {
+              id: `${product.id}-default`,
+              title: product.prices?.price_range?.max_amount
+                ? "Default"
+                : product.name,
+              price: { amount: minPrice, currencyCode },
+              compareAtPrice: compareAtMinPrice
+                ? { amount: compareAtMinPrice, currencyCode }
+                : null,
+              availableForSale: isInStock,
+              quantityAvailable: isInStock ? 999 : 0,
+              selectedOptions: [],
+            },
+          ],
     specs: includeContent ? extracted.specs : null,
     coa: null,
     customFields: {},
   };
+};
+
+const fetchStoreProductVariations = async (productId, fallbackCurrencyCode) => {
+  if (!WOOCOMMERCE_STORE_API_BASE || !productId) return [];
+
+  try {
+    const response = await fetchJsonWithTimeout(
+      `${WOOCOMMERCE_STORE_API_BASE}/products?type=variation&parent=${encodeURIComponent(productId)}&per_page=100&orderby=menu_order&order=asc`,
+      DEFAULT_FETCH_TIMEOUT_MS,
+    );
+    if (!response.ok) return [];
+
+    const data = await response.json();
+    if (!Array.isArray(data)) return [];
+
+    return data.map((variation) =>
+      normalizeVariationProduct(variation, fallbackCurrencyCode),
+    );
+  } catch {
+    return [];
+  }
+};
+
+const orderVariationsByIds = (variations, orderedIds = []) => {
+  if (!Array.isArray(variations) || !variations.length) return [];
+
+  if (!Array.isArray(orderedIds) || !orderedIds.length) {
+    return variations;
+  }
+
+  const variationMapById = new Map(
+    variations.map((variation) => [String(variation.id), variation]),
+  );
+
+  const ordered = orderedIds
+    .map((id) => variationMapById.get(String(id)))
+    .filter(Boolean);
+
+  return [
+    ...ordered,
+    ...variations.filter(
+      (variation) => !ordered.some((item) => item.id === variation.id),
+    ),
+  ];
 };
 
 const extractProductExtras = (productExtra) => {
@@ -352,11 +510,14 @@ const fetchStoreProducts = async () => {
     "id",
     "slug",
     "name",
+    "type",
     "short_description",
     "images",
     "prices",
     "categories",
     "tags",
+    "variations",
+    "attributes",
     "is_in_stock",
     "stock_status",
   ].join(",");
@@ -442,16 +603,35 @@ export const fetchProductBySlug = async (slug) => {
     if (!response.ok) return null;
 
     const data = await response.json();
-    const baseProduct =
-      Array.isArray(data) && data[0]
-        ? normalizeStoreProduct(data[0], { includeContent: true })
-        : null;
+    const rawProduct = Array.isArray(data) && data[0] ? data[0] : null;
+    const baseProduct = rawProduct
+      ? normalizeStoreProduct(rawProduct, { includeContent: true })
+      : null;
     if (!baseProduct) return null;
 
     return baseProduct;
   } catch (error) {
     console.error("Failed to fetch WooCommerce product", error);
     return null;
+  }
+};
+
+export const fetchProductVariations = async ({
+  productId,
+  fallbackCurrencyCode = "USD",
+  orderedVariationIds = [],
+}) => {
+  if (!productId) return [];
+
+  try {
+    const variations = await fetchStoreProductVariations(
+      productId,
+      fallbackCurrencyCode,
+    );
+
+    return orderVariationsByIds(variations, orderedVariationIds);
+  } catch {
+    return [];
   }
 };
 
@@ -529,6 +709,32 @@ export const useProductExtrasQuery = ({ productId }) => {
     gcTime: 15 * 60 * 1000,
     retry: 2,
     retryDelay: 700,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useProductVariationsQuery = ({
+  productId,
+  fallbackCurrencyCode,
+  orderedVariationIds = [],
+}) => {
+  return useQuery({
+    queryKey: [
+      "product-variations",
+      productId,
+      fallbackCurrencyCode,
+      orderedVariationIds.join(","),
+    ],
+    queryFn: () =>
+      fetchProductVariations({
+        productId,
+        fallbackCurrencyCode,
+        orderedVariationIds,
+      }),
+    enabled: Boolean(productId),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+    retry: 1,
     refetchOnWindowFocus: false,
   });
 };

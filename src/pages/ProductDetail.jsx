@@ -3,6 +3,7 @@ import { useParams, Link, useLocation } from "react-router-dom";
 import {
   useProductBySlugQuery,
   useProductExtrasQuery,
+  useProductVariationsQuery,
   useProductsQuery,
 } from "../api/woocommerce";
 import useCartStore from "../store/cartStore";
@@ -42,6 +43,13 @@ const ProductDetail = () => {
     useProductExtrasQuery({
       productId: product?.id,
     });
+  const { data: productVariationDetails = [] } = useProductVariationsQuery({
+    productId: product?.id,
+    fallbackCurrencyCode: product?.priceRange?.minVariantPrice?.currencyCode,
+    orderedVariationIds: Array.isArray(product?.variants)
+      ? product.variants.map((variant) => variant.id)
+      : [],
+  });
   const { data: allProducts = [] } = useProductsQuery();
   const { addItem } = useCartStore();
   const [selectedVariant, setSelectedVariant] = useState(0);
@@ -50,19 +58,51 @@ const ProductDetail = () => {
 
   const mergedProduct = useMemo(() => {
     if (!product) return null;
-    if (!productExtras) return product;
+
+    const variationDetailsMap = new Map(
+      productVariationDetails.map((variation) => [
+        String(variation.id),
+        variation,
+      ]),
+    );
+
+    const baseVariants = Array.isArray(product.variants)
+      ? product.variants
+      : [];
+    const mergedVariants =
+      variationDetailsMap.size > 0
+        ? [
+            ...baseVariants.map(
+              (variant) =>
+                variationDetailsMap.get(String(variant.id)) || variant,
+            ),
+            ...productVariationDetails.filter(
+              (variation) =>
+                !baseVariants.some(
+                  (variant) => String(variant.id) === String(variation.id),
+                ),
+            ),
+          ]
+        : baseVariants;
+
+    const baseProduct = {
+      ...product,
+      variants: mergedVariants.length > 0 ? mergedVariants : product.variants,
+    };
+
+    if (!productExtras) return baseProduct;
 
     return {
-      ...product,
-      specs: productExtras.specs || product.specs,
-      coa: productExtras.coa || product.coa,
+      ...baseProduct,
+      specs: productExtras.specs || baseProduct.specs,
+      coa: productExtras.coa || baseProduct.coa,
       customFields:
         productExtras.customFields &&
         typeof productExtras.customFields === "object"
           ? productExtras.customFields
-          : product.customFields,
+          : baseProduct.customFields,
     };
-  }, [product, productExtras]);
+  }, [product, productExtras, productVariationDetails]);
 
   const aboutHtml = useMemo(() => {
     const rawHtml = mergedProduct?.descriptionHtml || "";
@@ -116,21 +156,53 @@ const ProductDetail = () => {
         : {}),
     };
 
-    const pickText = (...keys) => {
-      for (const key of keys) {
-        const value = source[key];
-        if (value === null || value === undefined) continue;
+    const variantsCount = Array.isArray(mergedProduct.variants)
+      ? mergedProduct.variants.length
+      : 0;
 
-        if (Array.isArray(value)) {
-          const joined = value
-            .map((item) => String(item).trim())
-            .filter(Boolean)
-            .join(" / ");
-          if (joined) return joined;
-          continue;
+    const pickVariantValue = (value) => {
+      if (value === null || value === undefined) return "";
+
+      if (Array.isArray(value)) {
+        const items = value.map((item) => String(item).trim()).filter(Boolean);
+
+        if (!items.length) return "";
+
+        const hasSeparator = items.some((item) => item.includes("***"));
+        if (hasSeparator) {
+          const separated = items
+            .flatMap((item) => item.split("***"))
+            .map((item) => item.trim())
+            .filter(Boolean);
+          if (!separated.length) return "";
+          return separated[selectedVariant] || separated[0];
         }
 
-        const text = String(value).trim();
+        if (variantsCount > 1 && items.length === variantsCount) {
+          return items[selectedVariant] || items[0];
+        }
+
+        return items.join(" / ");
+      }
+
+      const text = String(value).trim();
+      if (!text) return "";
+
+      if (!text.includes("***")) return text;
+
+      const separated = text
+        .split("***")
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+      if (!separated.length) return "";
+
+      return separated[selectedVariant] || separated[0];
+    };
+
+    const pickText = (...keys) => {
+      for (const key of keys) {
+        const text = pickVariantValue(source[key]);
         if (text) return text;
       }
       return "";
@@ -196,7 +268,7 @@ const ProductDetail = () => {
     }
 
     return badges;
-  }, [mergedProduct]);
+  }, [mergedProduct, selectedVariant]);
 
   if (isLoading) {
     return (
@@ -340,10 +412,10 @@ const ProductDetail = () => {
                     <button
                       key={v.id}
                       onClick={() => setSelectedVariant(i)}
-                      className={`px-6 py-2.5 rounded-[8px] border text-sm transition-all ${
+                      className={`px-6 py-2.5 rounded-[9px] border-2 text-[20px] leading-[1.2] transition-all ${
                         i === selectedVariant
-                          ? "border-[#111] text-[#111]"
-                          : "border-[#eaeaea] text-[#666] hover:border-[#ccc]"
+                          ? "border-[#111] bg-[#f9f9f9] text-[#111]"
+                          : "border-[#eaeaea] bg-[#ffffff] text-[#666] hover:border-[#ccc]"
                       } ${!v.availableForSale ? "opacity-40 line-through cursor-not-allowed" : ""}`}
                       disabled={!v.availableForSale}
                     >
