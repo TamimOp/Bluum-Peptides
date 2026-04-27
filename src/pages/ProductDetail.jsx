@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { useProductBySlugQuery, useProductsQuery } from "../api/woocommerce";
+import {
+  useProductBySlugQuery,
+  useProductExtrasQuery,
+  useProductsQuery,
+} from "../api/woocommerce";
 import useCartStore from "../store/cartStore";
 import { formatPrice } from "../lib/utils";
 import FAQAccordion from "../components/home/FAQAccordion";
@@ -19,18 +23,41 @@ import badgeSecure from "../assets/badge-secure-grey.svg";
 import badgeShipping from "../assets/badge-shipping-grey.svg";
 import badgeThirdParty from "../assets/badge-third-party-grey.svg";
 import badgeTracking from "../assets/badge-tracking-grey.svg";
+import labBadgeBoxOpen from "../assets/lab-badge-box-open.svg";
+import labBadgeReportText from "../assets/lab-badge-report-text.svg";
+import labBadgeTestTube from "../assets/lab-badge-test-tube.svg";
 
 const ProductDetail = () => {
   const { slug } = useParams();
   const { data: product, isLoading } = useProductBySlugQuery(slug);
+  const { data: productExtras, isFetching: isFetchingProductExtras } =
+    useProductExtrasQuery({
+      slug,
+    });
   const { data: allProducts = [] } = useProductsQuery();
   const { addItem } = useCartStore();
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedBundle, setSelectedBundle] = useState(0);
 
+  const mergedProduct = useMemo(() => {
+    if (!product) return null;
+    if (!productExtras) return product;
+
+    return {
+      ...product,
+      specs: productExtras.specs || product.specs,
+      coa: productExtras.coa || product.coa,
+      customFields:
+        productExtras.customFields &&
+        typeof productExtras.customFields === "object"
+          ? productExtras.customFields
+          : product.customFields,
+    };
+  }, [product, productExtras]);
+
   const aboutHtml = useMemo(() => {
-    const rawHtml = product?.descriptionHtml || "";
+    const rawHtml = mergedProduct?.descriptionHtml || "";
     if (!rawHtml || typeof DOMParser === "undefined") return rawHtml;
 
     try {
@@ -39,7 +66,7 @@ const ProductDetail = () => {
       const firstText = firstParagraph?.textContent
         ?.replace(/\s+/g, " ")
         .trim();
-      const normalizedTitle = (product?.title || "")
+      const normalizedTitle = (mergedProduct?.title || "")
         .replace(/\s+/g, " ")
         .trim();
 
@@ -55,7 +82,113 @@ const ProductDetail = () => {
     } catch {
       return rawHtml;
     }
-  }, [product?.descriptionHtml, product?.title]);
+  }, [mergedProduct?.descriptionHtml, mergedProduct?.title]);
+
+  const productMetaBadges = useMemo(() => {
+    if (!mergedProduct) return [];
+
+    const custom =
+      mergedProduct.customFields &&
+      typeof mergedProduct.customFields === "object"
+        ? mergedProduct.customFields
+        : {};
+
+    const groupedMeta =
+      custom.product_meta_feature ||
+      custom.productMetaFeature ||
+      custom.product_meta ||
+      custom.meta_feature ||
+      {};
+
+    const source = {
+      ...custom,
+      ...(groupedMeta && typeof groupedMeta === "object" ? groupedMeta : {}),
+      ...(mergedProduct.coa && typeof mergedProduct.coa === "object"
+        ? mergedProduct.coa
+        : {}),
+    };
+
+    const pickText = (...keys) => {
+      for (const key of keys) {
+        const value = source[key];
+        if (value === null || value === undefined) continue;
+
+        if (Array.isArray(value)) {
+          const joined = value
+            .map((item) => String(item).trim())
+            .filter(Boolean)
+            .join(" / ");
+          if (joined) return joined;
+          continue;
+        }
+
+        const text = String(value).trim();
+        if (text) return text;
+      }
+      return "";
+    };
+
+    const batch = pickText("batchNumber", "batch", "batch_number", "batch_no");
+    const report = pickText(
+      "reportNumber",
+      "report",
+      "report_number",
+      "report_no",
+    );
+    const testedRaw = pickText(
+      "purity",
+      "tested_at",
+      "tested",
+      "purity_tested",
+      "test_result",
+    );
+
+    const stripPrefix = (value, pattern) =>
+      value
+        .replace(pattern, "")
+        .replace(/^[:#\-\s]+/, "")
+        .trim();
+
+    const normalizedBatch = batch ? stripPrefix(batch, /^batch\s*#?/i) : "";
+    const normalizedReport = report ? stripPrefix(report, /^report\s*#?/i) : "";
+    const normalizedTested = testedRaw
+      ? stripPrefix(testedRaw, /^tested\s*at/i)
+      : "";
+
+    const tested = normalizedTested
+      ? /purity/i.test(normalizedTested)
+        ? normalizedTested
+        : `${normalizedTested} Purity`
+      : "";
+
+    const badges = [];
+
+    if (normalizedBatch) {
+      badges.push({
+        key: "batch",
+        text: `Batch # ${normalizedBatch}`,
+        icon: labBadgeBoxOpen,
+      });
+    }
+
+    if (normalizedReport) {
+      badges.push({
+        key: "report",
+        text: `Report # ${normalizedReport}`,
+        icon: labBadgeReportText,
+      });
+    }
+
+    if (tested) {
+      badges.push({
+        key: "tested",
+        text: `Tested at ${tested}`,
+        icon: labBadgeTestTube,
+      });
+    }
+
+    return badges;
+  }, [mergedProduct]);
 
   if (isLoading) {
     return (
@@ -65,7 +198,7 @@ const ProductDetail = () => {
     );
   }
 
-  if (!product) {
+  if (!mergedProduct) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -83,15 +216,15 @@ const ProductDetail = () => {
     );
   }
 
-  const variant = product.variants[selectedVariant];
+  const variant = mergedProduct.variants[selectedVariant];
   const relatedProducts = allProducts
-    .filter((p) => p.handle !== product.handle && p.availableForSale)
+    .filter((p) => p.handle !== mergedProduct.handle && p.availableForSale)
     .slice(0, 4);
   const unitPrice = parseFloat(variant.price.amount);
 
   const handleAddToCart = () => {
     const bundle = BUNDLES[selectedBundle];
-    addItem(product, variant, bundle.qty);
+    addItem(mergedProduct, variant, bundle.qty);
   };
 
   const guarantees = [
@@ -121,14 +254,17 @@ const ProductDetail = () => {
           <div>
             <div className="aspect-square rounded-bluum-xl overflow-hidden bg-bluum-bg-alt mb-3">
               <img
-                src={product.images[selectedImage]?.url}
-                alt={product.images[selectedImage]?.altText || product.title}
+                src={mergedProduct.images[selectedImage]?.url}
+                alt={
+                  mergedProduct.images[selectedImage]?.altText ||
+                  mergedProduct.title
+                }
                 className="w-full h-full object-cover"
               />
             </div>
-            {product.images.length > 1 && (
+            {mergedProduct.images.length > 1 && (
               <div className="flex gap-2">
-                {product.images.map((img, i) => (
+                {mergedProduct.images.map((img, i) => (
                   <button
                     key={i}
                     onClick={() => setSelectedImage(i)}
@@ -152,66 +288,47 @@ const ProductDetail = () => {
           {/* Product Info */}
           <div className="lg:py-4">
             <h1 className="text-heading-1 text-bluum-text mb-3">
-              {product.title}
+              {mergedProduct.title}
             </h1>
 
             {/* Lab Badges */}
-            {product.coa && (
+            {(productMetaBadges.length > 0 || isFetchingProductExtras) && (
               <div className="flex flex-wrap gap-2 mb-8">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2] text-[11px] font-medium text-bluum-text">
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className="text-bluum-text-muted"
-                  >
-                    <path d="M5 8h14M5 8a2 2 0 1 0 0-4h14a2 2 0 1 0 0 4M5 8l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2L19 8" />
-                  </svg>
-                  Batch #{product.coa.batchNumber}
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2] text-[11px] font-medium text-bluum-text">
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className="text-bluum-text-muted"
-                  >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                  </svg>
-                  Report #{product.coa.reportNumber}
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2] text-[11px] font-medium text-bluum-text">
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className="text-bluum-text-muted"
-                  >
-                    <path d="M20 14V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5M20 14l-8-8M20 14h-5v-5" />
-                  </svg>
-                  Tested at {product.coa.purity} purity
-                </span>
+                {productMetaBadges.length > 0
+                  ? productMetaBadges.map((badge) => (
+                      <span
+                        key={badge.key}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2] text-[11px] font-medium text-bluum-text"
+                      >
+                        <img
+                          src={badge.icon}
+                          alt=""
+                          aria-hidden="true"
+                          className="w-[13px] h-[13px] object-contain"
+                        />
+                        {badge.text}
+                      </span>
+                    ))
+                  : [1, 2, 3].map((pill) => (
+                      <span
+                        key={`badge-skeleton-${pill}`}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2]"
+                      >
+                        <span className="w-[13px] h-[13px] rounded-full bg-black/10 animate-pulse" />
+                        <span className="h-[11px] w-[120px] rounded bg-black/10 animate-pulse" />
+                      </span>
+                    ))}
               </div>
             )}
 
             {/* Variant Selector */}
-            {product.variants.length > 1 && (
+            {mergedProduct.variants.length > 1 && (
               <div className="mb-6">
                 <p className="text-[17px] text-[#191919] mb-3">
                   Size: {variant.title}
                 </p>
                 <div className="flex gap-2">
-                  {product.variants.map((v, i) => (
+                  {mergedProduct.variants.map((v, i) => (
                     <button
                       key={v.id}
                       onClick={() => setSelectedVariant(i)}
@@ -342,7 +459,7 @@ const ProductDetail = () => {
         {/* About Section */}
         <div className="mt-20 max-w-[972px] mx-auto">
           <h2 className="text-[28px] md:text-[32px] font-bold text-[#111] mb-6 tracking-tight">
-            About {product.title}
+            About {mergedProduct.title}
           </h2>
           <div
             className="text-[16px] text-[#444] leading-[1.8]"
@@ -351,7 +468,7 @@ const ProductDetail = () => {
         </div>
 
         {/* Chemical Formulation Table */}
-        {product.specs && Object.keys(product.specs).length > 0 && (
+        {mergedProduct.specs && Object.keys(mergedProduct.specs).length > 0 && (
           <div className="mt-12 max-w-[972px] mx-auto">
             <div className="rounded-[12px] overflow-hidden border border-white">
               <table
@@ -359,19 +476,21 @@ const ProductDetail = () => {
                 style={{ borderSpacing: 0 }}
               >
                 <tbody>
-                  {Object.entries(product.specs).map(([key, value], i) => (
-                    <tr
-                      key={key}
-                      className="border-b border-white last:border-0 hover:bg-black/5 transition-colors"
-                    >
-                      <th className="text-left text-[14px] font-semibold text-[#111] px-6 py-4 w-[280px] bg-[#C8DAE8]/60 align-top">
-                        {formatSpecLabel(key)}
-                      </th>
-                      <td className="text-[14.5px] text-[#222] px-6 py-4 bg-[#C8DAE8]/20 align-top leading-relaxed">
-                        {value}
-                      </td>
-                    </tr>
-                  ))}
+                  {Object.entries(mergedProduct.specs).map(
+                    ([key, value], i) => (
+                      <tr
+                        key={key}
+                        className="border-b border-white last:border-0 hover:bg-black/5 transition-colors"
+                      >
+                        <th className="text-left text-[14px] font-semibold text-[#111] px-6 py-4 w-[280px] bg-[#C8DAE8]/60 align-top">
+                          {formatSpecLabel(key)}
+                        </th>
+                        <td className="text-[14.5px] text-[#222] px-6 py-4 bg-[#C8DAE8]/20 align-top leading-relaxed">
+                          {value}
+                        </td>
+                      </tr>
+                    ),
+                  )}
                 </tbody>
               </table>
             </div>
