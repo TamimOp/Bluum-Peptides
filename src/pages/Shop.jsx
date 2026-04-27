@@ -47,18 +47,6 @@ const Shop = () => {
     return result;
   }, [products, inStockOnly, sortBy]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-white">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-10 lg:py-14">
-          <p className="text-sm text-bluum-text-secondary">
-            Loading products...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   if (isError) {
     return (
       <div className="min-h-screen bg-white">
@@ -117,6 +105,12 @@ const Shop = () => {
         </div>
 
         {/* Product Grid */}
+        {isLoading && products.length === 0 && (
+          <p className="text-sm text-bluum-text-secondary mb-6">
+            Loading products...
+          </p>
+        )}
+
         <ProductGrid products={filteredProducts} columns={4} />
 
         {filteredProducts.length === 0 && (

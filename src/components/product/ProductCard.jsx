@@ -32,7 +32,11 @@ const ProductCard = ({ product }) => {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <Link to={`/products/${product.handle}`} className="block">
+      <Link
+        to={`/products/${product.handle}`}
+        state={{ initialProduct: product }}
+        className="block"
+      >
         {/* Image Container */}
         <div className="relative aspect-square rounded-[16px] overflow-hidden bg-[#E8E8E8] mb-4">
           <style>

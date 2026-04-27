@@ -10,6 +10,7 @@ const WORDPRESS_REST_BASE = (
 const DEFAULT_FETCH_TIMEOUT_MS = 15000;
 const EXTRAS_FETCH_TIMEOUT_MS = 2500;
 const EAGER_EXTRAS_WAIT_MS = 900;
+const FEATURED_PRODUCTS_CACHE_KEY = "bluum_featured_products_cache_v1";
 
 const getWordPressRestBases = () => {
   const bases = new Set();
@@ -48,6 +49,29 @@ const fetchJsonWithTimeout = async (
 };
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const PRODUCTS_CACHE_KEY = "bluum_products_cache_v1";
+
+const readSessionCache = (key) => {
+  if (typeof sessionStorage === "undefined") return null;
+
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeSessionCache = (key, value) => {
+  if (typeof sessionStorage === "undefined") return;
+
+  try {
+    sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota/availability errors.
+  }
+};
 
 const htmlToPlain = (html = "") =>
   html
@@ -137,9 +161,12 @@ const centsToAmountString = (cents = "0", currencyMinorUnit = 2) => {
   return amount.toFixed(currencyMinorUnit);
 };
 
-const normalizeStoreProduct = (product) => {
-  const content = product.description || "";
-  const extracted = extractAboutAndSpecsFromHtml(content);
+const normalizeStoreProduct = (product, options = {}) => {
+  const { includeContent = true } = options;
+  const content = includeContent ? product.description || "" : "";
+  const extracted = includeContent
+    ? extractAboutAndSpecsFromHtml(content)
+    : { aboutHtml: "", specs: null };
   const minPrice = centsToAmountString(
     product?.prices?.price,
     product?.prices?.currency_minor_unit,
@@ -166,9 +193,11 @@ const normalizeStoreProduct = (product) => {
     handle: product.slug,
     title: product.name,
     description: htmlToPlain(
-      product.short_description || product.description || "",
+      includeContent
+        ? product.short_description || product.description || ""
+        : product.short_description || "",
     ),
-    descriptionHtml: extracted.aboutHtml,
+    descriptionHtml: includeContent ? extracted.aboutHtml : "",
     vendor: "Bluum Peptides",
     productType: product.categories?.[0]?.name || "Product",
     tags: (product.tags || []).map((tag) => (tag.name || "").toLowerCase()),
@@ -206,7 +235,7 @@ const normalizeStoreProduct = (product) => {
         selectedOptions: [],
       },
     ],
-    specs: extracted.specs,
+    specs: includeContent ? extracted.specs : null,
     coa: null,
     customFields: {},
   };
@@ -319,35 +348,65 @@ const extractProductExtras = (productExtra) => {
 const fetchStoreProducts = async () => {
   if (!WOOCOMMERCE_STORE_API_BASE) return [];
 
-  const response = await fetchJsonWithTimeout(
-    `${WOOCOMMERCE_STORE_API_BASE}/products?per_page=100&orderby=date&order=desc`,
+  const listFields = [
+    "id",
+    "slug",
+    "name",
+    "short_description",
+    "images",
+    "prices",
+    "categories",
+    "tags",
+    "is_in_stock",
+    "stock_status",
+  ].join(",");
+
+  let response = await fetchJsonWithTimeout(
+    `${WOOCOMMERCE_STORE_API_BASE}/products?per_page=100&orderby=date&order=desc&_fields=${encodeURIComponent(listFields)}`,
     DEFAULT_FETCH_TIMEOUT_MS,
   );
+
+  if (!response.ok) {
+    // Some Store API installs may not support _fields; retry with full payload.
+    response = await fetchJsonWithTimeout(
+      `${WOOCOMMERCE_STORE_API_BASE}/products?per_page=100&orderby=date&order=desc`,
+      DEFAULT_FETCH_TIMEOUT_MS,
+    );
+  }
   if (!response.ok) {
     throw new Error("Failed to fetch WooCommerce products");
   }
   const data = await response.json();
-  return Array.isArray(data) ? data.map(normalizeStoreProduct) : [];
+  const products = Array.isArray(data)
+    ? data.map((item) => normalizeStoreProduct(item, { includeContent: false }))
+    : [];
+
+  writeSessionCache(PRODUCTS_CACHE_KEY, {
+    at: Date.now(),
+    data: products,
+  });
+
+  return products;
 };
 
-const fetchWordPressProductExtrasBySlug = async (slug) => {
-  if (!slug) return null;
+const fetchWordPressProductExtrasById = async (productId) => {
+  if (!productId) return null;
 
-  const slugEndpoints = ["product", "products"];
   const restBases = getWordPressRestBases();
+  const endpoints = [`product/${productId}`, `products/${productId}`];
 
   for (const base of restBases) {
-    for (const endpoint of slugEndpoints) {
+    for (const endpoint of endpoints) {
       try {
         const response = await fetchJsonWithTimeout(
-          `${base}/${endpoint}?slug=${encodeURIComponent(slug)}`,
+          `${base}/${endpoint}`,
           EXTRAS_FETCH_TIMEOUT_MS,
         );
         if (!response.ok) continue;
 
         const data = await response.json();
-        if (Array.isArray(data) && data.length > 0) {
-          return extractProductExtras(data[0]);
+        if (data && typeof data === "object") {
+          return extractProductExtras(data);
         }
       } catch {
         continue;
@@ -376,8 +435,6 @@ export const fetchProductBySlug = async (slug) => {
   if (!shouldUseWooSource()) return null;
 
   try {
-    const extrasPromise = fetchWordPressProductExtrasBySlug(slug);
-
     const response = await fetchJsonWithTimeout(
       `${WOOCOMMERCE_STORE_API_BASE}/products?slug=${encodeURIComponent(slug)}`,
       DEFAULT_FETCH_TIMEOUT_MS,
@@ -386,47 +443,35 @@ export const fetchProductBySlug = async (slug) => {
 
     const data = await response.json();
     const baseProduct =
-      Array.isArray(data) && data[0] ? normalizeStoreProduct(data[0]) : null;
+      Array.isArray(data) && data[0]
+        ? normalizeStoreProduct(data[0], { includeContent: true })
+        : null;
     if (!baseProduct) return null;
 
-    const eagerExtras = await Promise.race([
-      extrasPromise,
-      wait(EAGER_EXTRAS_WAIT_MS).then(() => null),
-    ]);
-
-    if (!eagerExtras) {
-      return baseProduct;
-    }
-
-    return {
-      ...baseProduct,
-      specs: eagerExtras.specs || baseProduct.specs,
-      coa: eagerExtras.coa || baseProduct.coa,
-      customFields:
-        eagerExtras.customFields && typeof eagerExtras.customFields === "object"
-          ? eagerExtras.customFields
-          : baseProduct.customFields,
-    };
+    return baseProduct;
   } catch (error) {
     console.error("Failed to fetch WooCommerce product", error);
     return null;
   }
 };
 
-export const fetchProductExtras = async ({ slug }) => {
-  if (!slug) return null;
+export const fetchProductExtras = async ({ productId }) => {
+  if (!productId) return null;
 
   try {
-    return await fetchWordPressProductExtrasBySlug(slug);
+    return await fetchWordPressProductExtrasById(productId);
   } catch {
     return null;
   }
 };
 
 export const useProductsQuery = () => {
+  const cachedProducts = readSessionCache(PRODUCTS_CACHE_KEY)?.data || [];
+
   return useQuery({
     queryKey: ["products", shouldUseWooSource() ? "woo" : "mock"],
     queryFn: fetchAllProducts,
+    placeholderData: cachedProducts,
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -434,6 +479,9 @@ export const useProductsQuery = () => {
 };
 
 export const useFeaturedProductsQuery = (limit = 10) => {
+  const cachedFeaturedProducts =
+    readSessionCache(`${FEATURED_PRODUCTS_CACHE_KEY}_${limit}`)?.data || [];
+
   return useQuery({
     queryKey: [
       "featured-products",
@@ -443,27 +491,40 @@ export const useFeaturedProductsQuery = (limit = 10) => {
     queryFn: async () => {
       if (!shouldUseWooSource()) return [];
       const all = await fetchAllProducts();
-      return all.filter((p) => p.availableForSale).slice(0, limit);
+      const featured = all.filter((p) => p.availableForSale).slice(0, limit);
+      writeSessionCache(`${FEATURED_PRODUCTS_CACHE_KEY}_${limit}`, {
+        at: Date.now(),
+        data: featured,
+      });
+      return featured;
     },
-  });
-};
-
-export const useProductBySlugQuery = (slug) => {
-  return useQuery({
-    queryKey: ["product", slug, shouldUseWooSource() ? "woo" : "mock"],
-    queryFn: () => fetchProductBySlug(slug),
-    enabled: Boolean(slug),
+    placeholderData: cachedFeaturedProducts,
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
 };
 
-export const useProductExtrasQuery = ({ slug }) => {
+export const useProductBySlugQuery = (slug, options = {}) => {
+  const { placeholderData } = options;
+
   return useQuery({
-    queryKey: ["product-extras", slug],
-    queryFn: () => fetchProductExtras({ slug }),
+    queryKey: ["product", slug, shouldUseWooSource() ? "woo" : "mock"],
+    queryFn: () => fetchProductBySlug(slug),
     enabled: Boolean(slug),
+    staleTime: 0,
+    gcTime: 15 * 60 * 1000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: false,
+    placeholderData,
+  });
+};
+
+export const useProductExtrasQuery = ({ productId }) => {
+  return useQuery({
+    queryKey: ["product-extras", productId],
+    queryFn: () => fetchProductExtras({ productId }),
+    enabled: Boolean(productId),
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
     retry: 2,
@@ -486,7 +547,11 @@ export const useSearchProductsQuery = (query) => {
         if (!response.ok) return [];
 
         const data = await response.json();
-        return Array.isArray(data) ? data.map(normalizeStoreProduct) : [];
+        return Array.isArray(data)
+          ? data.map((item) =>
+              normalizeStoreProduct(item, { includeContent: false }),
+            )
+          : [];
       } catch (error) {
         console.error("Failed to search WooCommerce products", error);
         return [];

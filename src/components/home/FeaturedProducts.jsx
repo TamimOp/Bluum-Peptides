@@ -110,7 +110,7 @@ const FeaturedProducts = () => {
         {/* Carousel Arrows */}
         <button
           onClick={scrollLeft}
-          className="absolute left-[max(24px,calc((100vw-1300px)/2+40px))] top-[38%] -translate-y-1/2 w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.1)] opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 disabled:opacity-0 hover:bg-gray-50 z-10 hidden md:flex text-[#24201F]"
+          className="absolute left-[max(24px,calc((100vw-1300px)/2+40px))] top-[38%] -translate-y-1/2 w-12 h-12 bg-white rounded-full items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.1)] opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 disabled:opacity-0 hover:bg-gray-50 z-10 hidden md:flex text-[#24201F]"
           aria-label="Previous"
         >
           <svg
@@ -128,7 +128,7 @@ const FeaturedProducts = () => {
         </button>
         <button
           onClick={scrollRight}
-          className="absolute right-[max(24px,calc((100vw-1300px)/2+40px))] top-[38%] -translate-y-1/2 w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.1)] opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 disabled:opacity-0 hover:bg-gray-50 z-10 hidden md:flex text-[#24201F]"
+          className="absolute right-[max(24px,calc((100vw-1300px)/2+40px))] top-[38%] -translate-y-1/2 w-12 h-12 bg-white rounded-full items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.1)] opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 disabled:opacity-0 hover:bg-gray-50 z-10 hidden md:flex text-[#24201F]"
           aria-label="Next"
         >
           <svg

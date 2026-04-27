@@ -1,16 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import useUIStore from "../../store/uiStore";
-import { searchProducts } from "../../api/products";
-import { debounce } from "../../lib/utils";
+import { useSearchProductsQuery } from "../../api/woocommerce";
 import { formatPrice } from "../../lib/utils";
 
 const SearchModal = () => {
   const { isSearchOpen, closeSearch } = useUIStore();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState([]);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const inputRef = useRef(null);
   const navigate = useNavigate();
+  const { data: results = [] } = useSearchProductsQuery(debouncedQuery);
 
   useEffect(() => {
     if (isSearchOpen && inputRef.current) {
@@ -18,19 +18,17 @@ const SearchModal = () => {
     }
     if (!isSearchOpen) {
       setQuery("");
-      setResults([]);
+      setDebouncedQuery("");
     }
   }, [isSearchOpen]);
 
   useEffect(() => {
-    if (query.length > 1) {
-      const debouncedSearch = debounce(() => {
-        const found = searchProducts(query);
-        setResults(found);
-      }, 200);
-      debouncedSearch();
+    const value = query.trim();
+    if (value.length > 1) {
+      const timer = setTimeout(() => setDebouncedQuery(value), 150);
+      return () => clearTimeout(timer);
     } else {
-      setResults([]);
+      setDebouncedQuery("");
     }
   }, [query]);
 

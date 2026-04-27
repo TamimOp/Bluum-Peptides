@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useLocation } from "react-router-dom";
 import {
   useProductBySlugQuery,
   useProductExtrasQuery,
@@ -29,10 +29,18 @@ import labBadgeTestTube from "../assets/lab-badge-test-tube.svg";
 
 const ProductDetail = () => {
   const { slug } = useParams();
-  const { data: product, isLoading } = useProductBySlugQuery(slug);
+  const location = useLocation();
+  const initialProductFromState =
+    location.state?.initialProduct?.handle === slug
+      ? location.state.initialProduct
+      : undefined;
+
+  const { data: product, isLoading } = useProductBySlugQuery(slug, {
+    placeholderData: initialProductFromState,
+  });
   const { data: productExtras, isFetching: isFetchingProductExtras } =
     useProductExtrasQuery({
-      slug,
+      productId: product?.id,
     });
   const { data: allProducts = [] } = useProductsQuery();
   const { addItem } = useCartStore();
