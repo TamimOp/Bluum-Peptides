@@ -42,6 +42,7 @@ const ProductDetail = () => {
   const { data: productExtras, isFetching: isFetchingProductExtras } =
     useProductExtrasQuery({
       productId: product?.id,
+      slug,
     });
   const { data: productVariationDetails = [] } = useProductVariationsQuery({
     productId: product?.id,
@@ -297,6 +298,11 @@ const ProductDetail = () => {
   }
 
   const variant = mergedProduct.variants[selectedVariant];
+  const hasVariantSelector =
+    mergedProduct.variants.length > 1 ||
+    (mergedProduct.variants.length === 1 &&
+      Array.isArray(mergedProduct.variants[0]?.selectedOptions) &&
+      mergedProduct.variants[0].selectedOptions.length > 0);
   const relatedProducts = allProducts
     .filter((p) => p.handle !== mergedProduct.handle && p.availableForSale)
     .slice(0, 4);
@@ -402,7 +408,7 @@ const ProductDetail = () => {
             )}
 
             {/* Variant Selector */}
-            {mergedProduct.variants.length > 1 && (
+            {hasVariantSelector && (
               <div className="mb-6">
                 <p className="text-[17px] text-[#191919] mb-3">
                   Size: {variant.title}

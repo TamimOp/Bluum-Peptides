@@ -578,6 +578,40 @@ const fetchWordPressProductExtrasById = async (productId) => {
   return null;
 };
 
+const fetchWordPressProductExtrasBySlug = async (slug) => {
+  if (!slug) return null;
+
+  const restBases = getWordPressRestBases();
+  const encodedSlug = encodeURIComponent(slug);
+  const endpoints = [
+    `product?slug=${encodedSlug}`,
+    `products?slug=${encodedSlug}`,
+  ];
+
+  for (const base of restBases) {
+    for (const endpoint of endpoints) {
+      try {
+        const response = await fetchJsonWithTimeout(
+          `${base}/${endpoint}`,
+          EXTRAS_FETCH_TIMEOUT_MS,
+        );
+        if (!response.ok) continue;
+
+        const data = await response.json();
+        const entity = Array.isArray(data) ? data[0] : data;
+
+        if (entity && typeof entity === "object") {
+          return extractProductExtras(entity);
+        }
+      } catch {
+        continue;
+      }
+    }
+  }
+
+  return null;
+};
+
 const shouldUseWooSource = () => Boolean(WOOCOMMERCE_STORE_API_BASE);
 
 export const fetchAllProducts = async () => {
@@ -635,11 +669,20 @@ export const fetchProductVariations = async ({
   }
 };
 
-export const fetchProductExtras = async ({ productId }) => {
-  if (!productId) return null;
+export const fetchProductExtras = async ({ productId, slug }) => {
+  if (!productId && !slug) return null;
 
   try {
-    return await fetchWordPressProductExtrasById(productId);
+    if (slug) {
+      const extrasBySlug = await fetchWordPressProductExtrasBySlug(slug);
+      if (extrasBySlug) return extrasBySlug;
+    }
+
+    if (productId) {
+      return await fetchWordPressProductExtrasById(productId);
+    }
+
+    return null;
   } catch {
     return null;
   }
@@ -700,11 +743,11 @@ export const useProductBySlugQuery = (slug, options = {}) => {
   });
 };
 
-export const useProductExtrasQuery = ({ productId }) => {
+export const useProductExtrasQuery = ({ productId, slug }) => {
   return useQuery({
-    queryKey: ["product-extras", productId],
-    queryFn: () => fetchProductExtras({ productId }),
-    enabled: Boolean(productId),
+    queryKey: ["product-extras", productId, slug],
+    queryFn: () => fetchProductExtras({ productId, slug }),
+    enabled: Boolean(productId || slug),
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
     retry: 2,

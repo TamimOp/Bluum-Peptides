@@ -1,38 +1,41 @@
-import { useState } from 'react'
-import { faqData } from '../../api/products'
+import { useState } from "react";
+import { faqData } from "../../data/faq";
 
 const FAQAccordion = ({ items = faqData }) => {
-  const [openIndexes, setOpenIndexes] = useState([0])
+  const [openIndexes, setOpenIndexes] = useState([0]);
 
   const toggle = (index) => {
     setOpenIndexes((prev) =>
-      prev.includes(index)
-        ? prev.filter((i) => i !== index)
-        : [...prev, index]
-    )
-  }
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index],
+    );
+  };
 
   return (
     <section className="py-20 lg:py-32 bg-[#fffdfb]">
       <div className="max-w-[1380px] mx-auto px-6 lg:px-10">
         <div className="flex flex-col lg:flex-row lg:justify-between items-start gap-12 lg:gap-24">
-          
           {/* Left Side: Title */}
           <div className="w-full lg:w-[40%] flex-shrink-0">
             <div className="sticky top-24">
               <h2 className="text-[44px] md:text-[60px] leading-[1.05] tracking-[-0.02em] font-medium text-[#24201F]">
-                You <span className="font-['Libre_Baskerville'] italic font-normal">ask,</span>
+                You{" "}
+                <span className="font-['Libre_Baskerville'] italic font-normal">
+                  ask,
+                </span>
                 <br />
-                we <span className="underline decoration-2 underline-offset-8">answer.</span>
+                we{" "}
+                <span className="underline decoration-2 underline-offset-8">
+                  answer.
+                </span>
               </h2>
             </div>
           </div>
-          
+
           {/* Right Side: Accordion Items */}
           <div className="w-full lg:w-[60%] flex flex-col">
             {items.map((item, index) => {
               const isOpen = openIndexes.includes(index);
-              
+
               return (
                 <div
                   key={index}
@@ -43,11 +46,11 @@ const FAQAccordion = ({ items = faqData }) => {
                     className="w-full py-5 flex items-center gap-6 text-left group"
                   >
                     <div className="w-[48px] h-[48px] flex-shrink-0 flex items-center justify-center">
-                      <div 
+                      <div
                         className={`w-[48px] h-[48px] rounded-full flex items-center justify-center transition-colors duration-300 ${
-                          isOpen 
-                            ? 'bg-[#24201f] text-[#fffdfb]' 
-                            : 'bg-[#f2f2f2] text-[#24201F] group-hover:bg-[#24201f] group-hover:text-[#fffdfb]'
+                          isOpen
+                            ? "bg-[#24201f] text-[#fffdfb]"
+                            : "bg-[#f2f2f2] text-[#24201F] group-hover:bg-[#24201f] group-hover:text-[#fffdfb]"
                         }`}
                       >
                         <svg
@@ -58,7 +61,7 @@ const FAQAccordion = ({ items = faqData }) => {
                           stroke="currentColor"
                           strokeWidth="1.5"
                           className={`transition-transform duration-300 ease-in-out origin-center ${
-                            isOpen ? 'rotate-45' : ''
+                            isOpen ? "rotate-45" : ""
                           }`}
                         >
                           <line x1="12" y1="5" x2="12" y2="19" />
@@ -70,27 +73,28 @@ const FAQAccordion = ({ items = faqData }) => {
                       {item.question}
                     </span>
                   </button>
-                  <div 
+                  <div
                     className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                      isOpen ? 'max-h-[800px] opacity-100 pb-[20px]' : 'max-h-0 opacity-0 pb-0'
+                      isOpen
+                        ? "max-h-[800px] opacity-100 pb-[20px]"
+                        : "max-h-0 opacity-0 pb-0"
                     }`}
                   >
                     <div className="pl-[72px] pr-6">
-                      <div 
+                      <div
                         className="text-[18px] md:text-[20px] font-medium text-[#24201F] leading-relaxed faq-answer-content"
                         dangerouslySetInnerHTML={{ __html: item.answer }}
                       />
                     </div>
                   </div>
                 </div>
-              )
+              );
             })}
           </div>
-          
         </div>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default FAQAccordion
+export default FAQAccordion;
