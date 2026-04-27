@@ -1,92 +1,234 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from "react";
+import popupImage from "../../assets/bluum_popup_mail.png";
+import popupImageMobile from "../../assets/bluum_popup_mail_mobile.jpeg";
+import bluumLogo from "../../assets/bluum.svg";
 
 const NewsletterPopup = () => {
-  const [isOpen, setIsOpen] = useState(false)
-  const [email, setEmail] = useState('')
-  const [submitted, setSubmitted] = useState(false)
+  const [isOpen, setIsOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    const dismissed = sessionStorage.getItem('newsletterDismissed')
+    const dismissed = sessionStorage.getItem("newsletterDismissed");
     if (!dismissed) {
-      const timer = setTimeout(() => setIsOpen(true), 15000)
-      return () => clearTimeout(timer)
+      const timer = setTimeout(() => setIsOpen(true), 15000);
+      return () => clearTimeout(timer);
     }
-  }, [])
+  }, []);
 
   const handleClose = () => {
-    setIsOpen(false)
-    sessionStorage.setItem('newsletterDismissed', 'true')
-  }
+    setIsOpen(false);
+    sessionStorage.setItem("newsletterDismissed", "true");
+  };
 
   const handleSubmit = (e) => {
-    e.preventDefault()
-    setSubmitted(true)
+    e.preventDefault();
+    setSubmitted(true);
     setTimeout(() => {
-      setIsOpen(false)
-      sessionStorage.setItem('newsletterDismissed', 'true')
-    }, 2000)
-  }
+      setIsOpen(false);
+      sessionStorage.setItem("newsletterDismissed", "true");
+    }, 2000);
+  };
 
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 animate-fade-in" onClick={handleClose} />
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-bluum-xl shadow-2xl max-w-[440px] w-full animate-scale-in overflow-hidden">
-          <div className="relative px-8 pt-10 pb-8 text-center">
-            <button
-              onClick={handleClose}
-              className="absolute top-4 right-4 p-2 text-bluum-text-muted hover:text-bluum-text transition-colors"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
+      <div
+        className="fixed inset-0 bg-black/50 z-50 animate-fade-in"
+        onClick={handleClose}
+      />
+      <div className="fixed inset-0 z-50 md:flex md:items-center md:justify-center md:p-4">
+        <div className="relative h-full w-full bg-[#111] md:h-auto md:max-w-[1000px] md:bg-white md:shadow-2xl animate-scale-in overflow-hidden">
+          <img
+            src={popupImageMobile}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover md:hidden"
+            aria-hidden="true"
+          />
+          <div className="absolute inset-0 bg-black/20 md:hidden" />
 
+          <button
+            onClick={handleClose}
+            className="absolute top-5 right-5 z-20 p-1 text-white md:text-black/80 md:hover:text-black transition-colors"
+            aria-label="Close newsletter popup"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+
+          <div className="relative z-10 h-full flex flex-col justify-center px-7 pt-20 pb-16 text-center md:hidden">
             {submitted ? (
-              <div className="py-8">
+              <div className="py-8 px-6 bg-black/45 backdrop-blur-[2px] rounded-[18px] max-w-[360px] mx-auto">
                 <div className="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round">
+                  <svg
+                    width="28"
+                    height="28"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#16a34a"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
-                <h3 className="text-lg font-semibold text-bluum-text mb-1">You're in!</h3>
-                <p className="text-sm text-bluum-text-secondary">Check your inbox for updates.</p>
+                <h3 className="text-xl font-semibold text-white mb-1">
+                  You're in!
+                </h3>
+                <p className="text-sm text-white/85">
+                  Check your inbox for updates.
+                </p>
               </div>
             ) : (
-              <>
-                <h3 className="text-xl font-semibold text-bluum-text mb-2">Stay in the Loop</h3>
-                <p className="text-sm text-bluum-text-secondary mb-6">
-                  Get notified about new product releases, research updates, and exclusive offers.
-                </p>
-                <form onSubmit={handleSubmit} className="space-y-3">
+              <div className="w-full max-w-[380px] mx-auto">
+                <h3 className="text-white text-[17px] leading-[1.1] mb-8">
+                  <span className="font-['Libre_Baskerville',serif] italic">
+                    Unlock
+                  </span>{" "}
+                  <span className="font-semibold">15% OFF</span>
+                </h3>
+
+                <form onSubmit={handleSubmit} className="space-y-7">
                   <input
                     type="email"
                     value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    placeholder="Enter your email"
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Email"
                     required
-                    className="w-full px-4 py-3 rounded-bluum bg-bluum-bg-alt border border-bluum-border text-sm text-bluum-text placeholder-bluum-text-muted focus:outline-none focus:ring-2 focus:ring-bluum-text/20 transition"
+                    className="w-full h-11 bg-transparent border-0 border-b border-white/70 rounded-none px-3 text-[15px] text-white placeholder:text-white/65 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-bluum bg-bluum-text text-white font-medium text-sm hover:bg-bluum-accent-hover transition-colors"
+                    className="w-full h-[48px] rounded-full bg-[#C8DAE8] text-[16px] font-semibold tracking-[0.04em] text-[#24201F]"
                   >
-                    Subscribe
+                    SIGN ME UP!
                   </button>
                 </form>
-                <p className="text-[11px] text-bluum-text-muted mt-4">
-                  No spam, unsubscribe anytime.
-                </p>
-              </>
+
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="mt-8 text-[15px] tracking-[0.08em] text-white/95 font-semibold"
+                >
+                  NO, THANKS
+                </button>
+              </div>
             )}
+          </div>
+
+          <div className="hidden md:grid md:grid-cols-[1fr_1fr] md:min-h-[560px]">
+            <div className="px-6 py-8 md:px-10 md:py-10 text-center flex flex-col justify-center">
+              {submitted ? (
+                <div className="py-8">
+                  <div className="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg
+                      width="28"
+                      height="28"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#16a34a"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-semibold text-bluum-text mb-1">
+                    You're in!
+                  </h3>
+                  <p className="text-sm text-bluum-text-secondary">
+                    Check your inbox for updates.
+                  </p>
+                </div>
+              ) : (
+                <div className="w-full max-w-[320px] md:max-w-[360px] mx-auto">
+                  <img
+                    src={bluumLogo}
+                    alt="Bluum"
+                    className="w-[96px] md:w-[118px] h-auto mx-auto mb-6"
+                    loading="lazy"
+                  />
+
+                  <h3 className="text-[46px] md:text-[52px] leading-[1.08] tracking-[-0.015em] text-bluum-text mb-6">
+                    <span className="font-semibold">
+                      <span className="underline decoration-[2px] underline-offset-[4px]">
+                        Better
+                      </span>{" "}
+                      Peptides.
+                    </span>
+                    <br />
+                    <span className="font-semibold">Better </span>
+                    <span className="font-['Libre_Baskerville',serif] italic">
+                      research.
+                    </span>
+                  </h3>
+
+                  <p className="text-[19px] md:text-[18px] leading-[1.24] text-bluum-text mb-4">
+                    Join the Bluum email list and receive
+                    <br />
+                    <span className="font-semibold">
+                      15% OFF your first order.
+                    </span>
+                  </p>
+
+                  <p className="text-[17px] md:text-[15px] leading-[1.3] text-black/70 mb-7">
+                    Discover high-quality research peptides and
+                    <br />
+                    receive exclusive offers available only to subscribers.
+                  </p>
+
+                  <form
+                    onSubmit={handleSubmit}
+                    className="space-y-3 md:space-y-4"
+                  >
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Email"
+                      required
+                      className="w-full h-[48px] md:h-[50px] px-4 md:px-5 rounded-[12px] bg-white border border-black/30 text-[15px] md:text-[16px] leading-none text-bluum-text placeholder:text-black/70 focus:outline-none focus:ring-2 focus:ring-black/15"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full h-[50px] md:h-[52px] rounded-full bg-[#C8DAE8] text-[15px] md:text-[16px] font-semibold tracking-[0.01em] text-bluum-text hover:bg-[#B8CADE] transition-colors"
+                    >
+                      GET 15% OFF
+                    </button>
+                  </form>
+
+                  <p className="text-[13px] md:text-[13px] leading-[1.35] text-black/80 mt-4">
+                    For Laboratory Research Only. Not for human or veterinary
+                    use.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="hidden md:block">
+              <img
+                src={popupImage}
+                alt="Research peptide bottles"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
           </div>
         </div>
       </div>
     </>
-  )
-}
+  );
+};
 
-export default NewsletterPopup
+export default NewsletterPopup;
