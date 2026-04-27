@@ -35,11 +35,11 @@ const NewsletterPopup = () => {
   return (
     <>
       <div
-        className="fixed inset-0 bg-black/50 z-50 animate-fade-in"
+        className="fixed inset-0 bg-[rgba(20,20,20,0.6)] z-50 animate-fade-in"
         onClick={handleClose}
       />
       <div className="fixed inset-0 z-50 md:flex md:items-center md:justify-center md:p-4">
-        <div className="relative h-full w-full bg-[#111] md:h-auto md:max-w-[1000px] md:bg-white md:shadow-2xl animate-scale-in overflow-hidden">
+        <div className="relative h-full w-full bg-[#111] md:h-auto md:w-[1000px] md:max-w-[1000px] md:bg-white md:shadow-2xl animate-scale-in overflow-hidden">
           <img
             src={popupImageMobile}
             alt=""
@@ -50,7 +50,7 @@ const NewsletterPopup = () => {
 
           <button
             onClick={handleClose}
-            className="absolute top-5 right-5 z-20 p-1 text-white md:text-black/80 md:hover:text-black transition-colors"
+            className="absolute top-5 right-5 md:top-2 md:right-2 z-20 h-8 w-8 flex items-center justify-center text-white md:text-black md:hover:text-black transition-colors"
             aria-label="Close newsletter popup"
           >
             <svg
@@ -127,8 +127,8 @@ const NewsletterPopup = () => {
             )}
           </div>
 
-          <div className="hidden md:grid md:grid-cols-[1fr_1fr] md:min-h-[560px]">
-            <div className="px-6 py-8 md:px-10 md:py-10 text-center flex flex-col justify-center">
+          <div className="hidden md:grid md:grid-cols-[500px_500px] md:min-h-[640px]">
+            <div className="text-center flex flex-col justify-center md:w-[500px] md:min-h-[640px]">
               {submitted ? (
                 <div className="py-8">
                   <div className="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -152,71 +152,81 @@ const NewsletterPopup = () => {
                   </p>
                 </div>
               ) : (
-                <div className="w-full max-w-[320px] md:max-w-[360px] mx-auto">
-                  <img
-                    src={bluumLogo}
-                    alt="Bluum"
-                    className="w-[96px] md:w-[118px] h-auto mx-auto mb-6"
-                    loading="lazy"
-                  />
-
-                  <h3 className="text-[46px] md:text-[52px] leading-[1.08] tracking-[-0.015em] text-bluum-text mb-6">
-                    <span className="font-semibold">
-                      <span className="underline decoration-[2px] underline-offset-[4px]">
-                        Better
-                      </span>{" "}
-                      Peptides.
-                    </span>
-                    <br />
-                    <span className="font-semibold">Better </span>
-                    <span className="font-['Libre_Baskerville',serif] italic">
-                      research.
-                    </span>
-                  </h3>
-
-                  <p className="text-[19px] md:text-[18px] leading-[1.24] text-bluum-text mb-4">
-                    Join the Bluum email list and receive
-                    <br />
-                    <span className="font-semibold">
-                      15% OFF your first order.
-                    </span>
-                  </p>
-
-                  <p className="text-[17px] md:text-[15px] leading-[1.3] text-black/70 mb-7">
-                    Discover high-quality research peptides and
-                    <br />
-                    receive exclusive offers available only to subscribers.
-                  </p>
-
-                  <form
-                    onSubmit={handleSubmit}
-                    className="space-y-3 md:space-y-4"
-                  >
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Email"
-                      required
-                      className="w-full h-[48px] md:h-[50px] px-4 md:px-5 rounded-[12px] bg-white border border-black/30 text-[15px] md:text-[16px] leading-none text-bluum-text placeholder:text-black/70 focus:outline-none focus:ring-2 focus:ring-black/15"
+                <div className="w-full mx-auto">
+                  <div className="md:py-2 md:px-0">
+                    <img
+                      src={bluumLogo}
+                      alt="Bluum"
+                      className="w-[96px] md:w-[164px] h-auto mx-auto"
+                      loading="lazy"
                     />
-                    <button
-                      type="submit"
-                      className="w-full h-[50px] md:h-[52px] rounded-full bg-[#C8DAE8] text-[15px] md:text-[16px] font-semibold tracking-[0.01em] text-bluum-text hover:bg-[#B8CADE] transition-colors"
-                    >
-                      GET 15% OFF
-                    </button>
+                  </div>
+
+                  <div className="md:px-[50px] md:pt-[15px] md:pb-[15px]">
+                    <h3 className="text-[46px] md:text-[35px] leading-[1.08] tracking-[-0.015em] text-[#000000] font-bold">
+                      <span className="font-semibold">
+                        <span className="underline decoration-[2px] underline-offset-[4px]">
+                          Better
+                        </span>{" "}
+                        Peptides.
+                      </span>
+                      <br />
+                      <span className="font-semibold">Better </span>
+                      <span className="font-['Libre_Baskerville',serif] italic">
+                        research.
+                      </span>
+                    </h3>
+                  </div>
+
+                  <div className="md:px-[50px] md:pt-[15px] md:pb-[15px]">
+                    <p className="text-[19px] md:text-[22px] leading-[1.24] text-bluum-text">
+                      Join the Bluum email list and receive
+                      <br />
+                      <span className="font-bold">
+                        15% OFF your first order.
+                      </span>
+                      <br />
+                      <br />
+                      <span className="text-[17px] md:text-[18px] leading-[1.3] text-black/70">
+                        Discover high-quality research peptides and receive
+                        exclusive offers available only to subscribers.
+                      </span>
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleSubmit}>
+                    <div className="md:px-[50px] md:pt-[15px] md:pb-[15px]">
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Email"
+                        required
+                        className="w-full h-[48px] md:h-[60px] px-4 rounded-[12px] md:rounded-[15px] bg-white border border-black text-[15px] md:text-[20px] leading-none text-bluum-text placeholder:text-black/70 focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="md:px-[50px] md:pt-[15px] md:pb-[15px]">
+                      <button
+                        type="submit"
+                        className="w-full h-[50px] md:h-[60px] rounded-full bg-[#C8DAE8] text-[15px] md:text-[22px] font-bold text-bluum-text hover:bg-[#B8CADE] transition-colors"
+                      >
+                        GET 15% OFF
+                      </button>
+                    </div>
                   </form>
 
-                  <p className="text-[13px] md:text-[13px] leading-[1.35] text-black/80 mt-4">
-                    For Laboratory Research Only. Not for human or veterinary
-                    use.
-                  </p>
+                  <div className="md:px-[50px] md:pt-0 md:pb-0">
+                    <p className="text-[13px] md:text-[14px] leading-[1.35] text-black/80">
+                      For Laboratory Research Only. Not for human or veterinary
+                      use.
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
 
-            <div className="hidden md:block">
+            <div className="hidden md:block md:w-[500px] md:min-w-[500px] md:min-h-[640px] overflow-hidden">
               <img
                 src={popupImage}
                 alt="Research peptide bottles"
