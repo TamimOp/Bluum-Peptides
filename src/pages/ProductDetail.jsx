@@ -14,7 +14,7 @@ import ProductCard from "../components/product/ProductCard";
 const BUNDLES = [
   { qty: 1, label: "Buy 1", sub: "Standard", discount: 0, popular: false },
   { qty: 3, label: "Buy 3", sub: "Save 5%", discount: 0.05, popular: true },
-  { qty: 6, label: "Buy 6+", sub: "Save 10%", discount: 0.1, popular: false },
+  { qty: 6, label: "Buy 6 +", sub: "Save 10%", discount: 0.1, popular: false },
 ];
 
 import badge30Day from "../assets/badge-30-day-grey.svg";
@@ -56,6 +56,7 @@ const ProductDetail = () => {
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedBundle, setSelectedBundle] = useState(0);
+  const [bundleQuantity, setBundleQuantity] = useState(BUNDLES[0].qty);
 
   const mergedProduct = useMemo(() => {
     if (!product) return null;
@@ -307,10 +308,49 @@ const ProductDetail = () => {
     .filter((p) => p.handle !== mergedProduct.handle && p.availableForSale)
     .slice(0, 4);
   const unitPrice = parseFloat(variant.price.amount);
+  const currencyCode = variant.price.currencyCode || "USD";
+  const activeBundle = BUNDLES[selectedBundle];
+  const activeBundleQuantity =
+    activeBundle?.qty === 6 ? bundleQuantity : activeBundle?.qty || 1;
+  const bundleDiscount = activeBundle?.discount || 0;
+  const discountedUnitPrice = unitPrice * (1 - bundleDiscount);
+  const bundleCompareAtPrice = bundleDiscount > 0 ? unitPrice : "";
+  const bundleLabel =
+    bundleDiscount > 0
+      ? `BUY ${activeBundle.qty}+ SAVE ${Math.round(bundleDiscount * 100)}%`
+      : "";
+  const bundleSavings =
+    bundleDiscount > 0 ? unitPrice - discountedUnitPrice : 0;
+
+  const selectBundle = (bundleIndex) => {
+    const nextBundle = BUNDLES[bundleIndex];
+    if (!nextBundle || !variant.availableForSale) return;
+
+    setSelectedBundle(bundleIndex);
+    setBundleQuantity((currentQuantity) => {
+      if (nextBundle.qty === 6 && bundleIndex === selectedBundle) {
+        return Math.max(6, Number(currentQuantity) || 6);
+      }
+
+      return nextBundle.qty;
+    });
+  };
+
+  const adjustBundleQuantity = (delta) => {
+    setBundleQuantity((currentQuantity) =>
+      Math.max(6, (Number(currentQuantity) || 6) + delta),
+    );
+  };
 
   const handleAddToCart = () => {
-    const bundle = BUNDLES[selectedBundle];
-    addItem(mergedProduct, variant, bundle.qty);
+    addItem(mergedProduct, variant, activeBundleQuantity, {
+      unitPrice: discountedUnitPrice.toFixed(2),
+      compareAtPrice: bundleCompareAtPrice
+        ? bundleCompareAtPrice.toFixed(2)
+        : "",
+      bundleLabel,
+      bundleSavings: bundleSavings.toFixed(2),
+    });
   };
 
   const guarantees = [
@@ -435,19 +475,30 @@ const ProductDetail = () => {
             {/* Bundle Pricing Boxes */}
             <div className="grid grid-cols-3 gap-3 mb-6">
               {BUNDLES.map((bundle, i) => {
-                const original = unitPrice * bundle.qty;
-                const total = original * (1 - bundle.discount);
                 const isActive = i === selectedBundle;
+                const displayQuantity =
+                  bundle.qty === 6 && isActive ? bundleQuantity : bundle.qty;
+                const original = unitPrice * displayQuantity;
+                const total = original * (1 - bundle.discount);
                 return (
-                  <button
+                  <div
                     key={bundle.qty}
-                    onClick={() => setSelectedBundle(i)}
-                    disabled={!variant.availableForSale}
-                    className={`relative flex flex-col items-center justify-start text-center rounded-[8px] py-4 px-2 border transition-all cursor-pointer ${
+                    role="button"
+                    tabIndex={variant.availableForSale ? 0 : -1}
+                    aria-pressed={isActive}
+                    aria-disabled={!variant.availableForSale}
+                    onClick={() => selectBundle(i)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        selectBundle(i);
+                      }
+                    }}
+                    className={`relative flex flex-col items-center justify-start text-center rounded-[8px] py-4 px-2 border transition-all ${
                       isActive
                         ? "border-[1.5px] border-[#111] bg-white"
                         : "border border-[#eaeaea] bg-white hover:border-[#ccc]"
-                    } ${!variant.availableForSale ? "opacity-50 pointer-events-none" : ""}`}
+                    } ${variant.availableForSale ? "cursor-pointer" : "opacity-50 pointer-events-none"}`}
                   >
                     {bundle.popular && (
                       <span className="absolute -top-[10px] left-1/2 -translate-x-1/2 bg-[#C8DAE8] text-[#111] text-[11px] font-semibold px-2.5 py-[3px] rounded-[4px] whitespace-nowrap">
@@ -472,23 +523,54 @@ const ProductDetail = () => {
                       <span className="text-[15px] font-bold text-[#111] mt-3 block">
                         {!variant.availableForSale
                           ? "Sold Out"
-                          : `$${unitPrice.toFixed(2)}`}
+                          : formatPrice(unitPrice, currencyCode)}
                       </span>
                     ) : (
                       <>
                         <span className="text-[15px] font-bold text-[#111] mt-3 block">
                           {!variant.availableForSale
                             ? "N/A"
-                            : `$${total.toFixed(2)}`}
+                            : formatPrice(total, currencyCode)}
                         </span>
                         <span className="text-[11px] text-[#999] line-through h-[14px]">
                           {!variant.availableForSale
                             ? ""
-                            : `$${original.toFixed(2)}`}
+                            : formatPrice(original, currencyCode)}
                         </span>
                       </>
                     )}
-                  </button>
+                    {bundle.qty === 6 &&
+                      isActive &&
+                      variant.availableForSale && (
+                        <div className="mt-3 flex items-center w-full rounded-[8px] border border-[#e5e5e5] overflow-hidden bg-[#fafafa]">
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              adjustBundleQuantity(-1);
+                            }}
+                            className="w-8 h-8 flex items-center justify-center text-bluum-text-secondary hover:bg-[#eeeeee] transition-colors text-lg"
+                            aria-label="Decrease bundle quantity"
+                          >
+                            −
+                          </button>
+                          <span className="flex-1 text-center text-[14px] font-semibold text-[#111] select-none">
+                            {bundleQuantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              adjustBundleQuantity(1);
+                            }}
+                            className="w-8 h-8 flex items-center justify-center text-bluum-text-secondary hover:bg-[#eeeeee] transition-colors text-lg"
+                            aria-label="Increase bundle quantity"
+                          >
+                            +
+                          </button>
+                        </div>
+                      )}
+                  </div>
                 );
               })}
             </div>

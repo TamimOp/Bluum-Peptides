@@ -2,6 +2,29 @@ import { Link } from "react-router-dom";
 import useCartStore from "../../store/cartStore";
 import { formatPrice } from "../../lib/utils";
 
+const DiscountIcon = () => (
+  <svg
+    role="presentation"
+    fill="none"
+    focusable="false"
+    strokeWidth="1.5"
+    width="14"
+    height="13"
+    className="icon icon-discount"
+    viewBox="0 0 14 13"
+  >
+    <path
+      d="M7.25 11.383a1.74 1.74 0 0 0 2.195.105c.478-.35.957-.722 1.39-1.155.433-.433.804-.912 1.154-1.39.486-.662.45-1.588-.104-2.195a65.945 65.945 0 0 0-4.97-4.896 1.588 1.588 0 0 0-.75-.377c-1.017-.197-3.552-.613-4.177.012-.625.624-.208 3.16-.011 4.176.055.28.186.537.376.75a65.976 65.976 0 0 0 4.896 4.97Z"
+      fill="none"
+      stroke="currentColor"
+    />
+    <path
+      d="M5.729 5.227a1.036 1.036 0 1 0-1.466-1.466 1.036 1.036 0 0 0 1.466 1.466Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 const CartDrawer = () => {
   const {
     items,
@@ -17,6 +40,14 @@ const CartDrawer = () => {
   const subtotal = getSubtotal();
   const freeShippingProgress = getFreeShippingProgress();
   const freeShippingRemaining = getFreeShippingRemaining();
+
+  const getLinePrice = (item) => parseFloat(item.price) * item.quantity;
+  const getLineCompareAtPrice = (item) => {
+    const compareAt = item.compareAtPrice
+      ? parseFloat(item.compareAtPrice)
+      : parseFloat(item.price);
+    return compareAt * item.quantity;
+  };
 
   if (!isOpen) return null;
 
@@ -46,7 +77,7 @@ const CartDrawer = () => {
                 <path
                   d="M17.658 6.343 6.344 17.657M17.658 17.657 6.344 6.343"
                   stroke="currentColor"
-                ></path>
+                />
               </svg>
             </button>
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center pt-10">
@@ -86,7 +117,6 @@ const CartDrawer = () => {
           </div>
         ) : (
           <div className="flex flex-col h-full bg-[#fffdfa]">
-            {/* Header Area */}
             <div className="px-8 pt-8 pb-5 flex-shrink-0">
               <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-2.5">
@@ -114,12 +144,11 @@ const CartDrawer = () => {
                     <path
                       d="M17.658 6.343 6.344 17.657M17.658 17.657 6.344 6.343"
                       stroke="currentColor"
-                    ></path>
+                    />
                   </svg>
                 </button>
               </div>
 
-              {/* Free Shipping Tier Progress */}
               <div className="flex flex-col gap-[14px]">
                 <div className="flex items-center justify-center gap-2">
                   <span className="w-7 h-7 bg-[#D5E5F2] rounded-full flex items-center justify-center shrink-0">
@@ -137,7 +166,7 @@ const CartDrawer = () => {
                         strokeWidth="1.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                      ></path>
+                      />
                       <circle
                         cx="7"
                         cy="17"
@@ -145,7 +174,7 @@ const CartDrawer = () => {
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.5"
-                      ></circle>
+                      />
                       <circle
                         cx="17"
                         cy="17"
@@ -153,7 +182,7 @@ const CartDrawer = () => {
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.5"
-                      ></circle>
+                      />
                     </svg>
                   </span>
                   <p className="text-[16px] text-black">
@@ -183,7 +212,6 @@ const CartDrawer = () => {
               <hr className="border-t border-gray-200" />
             </div>
 
-            {/* Line Items */}
             <div className="flex-1 overflow-y-auto px-8 py-6">
               <div className="space-y-6">
                 {items.map((item) => (
@@ -201,7 +229,7 @@ const CartDrawer = () => {
                     </Link>
                     <div className="flex-1 min-w-0 pt-1">
                       <div className="flex justify-between items-start gap-4">
-                        <div className="flex flex-col gap-[2px]">
+                        <div className="flex flex-col gap-[4px]">
                           <Link
                             to={`/products/${item.handle}`}
                             onClick={closeCart}
@@ -209,12 +237,35 @@ const CartDrawer = () => {
                           >
                             {item.title}
                           </Link>
-                          <p className="text-[20px] text-gray-500 font-medium leading-tight">
-                            {formatPrice(item.price)}
-                          </p>
-                          <p className="text-[18px] text-gray-500 mt-0.5">
+                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-tight text-[#24201f]">
+                            <p className="text-[20px] font-medium text-[#24201f]">
+                              {formatPrice(getLinePrice(item))}
+                            </p>
+                            {getLineCompareAtPrice(item) >
+                              getLinePrice(item) && (
+                              <p className="text-[16px] text-[#a1a1a1] line-through font-medium">
+                                {formatPrice(getLineCompareAtPrice(item))}
+                              </p>
+                            )}
+                          </div>
+                          <p className="text-[18px] leading-tight text-[#24201f] mt-0">
                             {item.variantTitle}
                           </p>
+                          {item.bundleLabel &&
+                            getLineCompareAtPrice(item) >
+                              getLinePrice(item) && (
+                              <p className="inline-flex items-center gap-1.5 rounded-full bg-[#24201f0d] px-3.5 py-[6px] text-[16px] font-bold text-[#24201f] w-fit mt-1 leading-none">
+                                <DiscountIcon />
+                                <span>
+                                  {item.bundleLabel} (-
+                                  {formatPrice(
+                                    getLineCompareAtPrice(item) -
+                                      getLinePrice(item),
+                                  )}
+                                  )
+                                </span>
+                              </p>
+                            )}
                         </div>
                         <div className="flex flex-col items-center gap-2">
                           <input
@@ -225,8 +276,9 @@ const CartDrawer = () => {
                             value={item.quantity}
                             onChange={(e) => {
                               const val = parseInt(e.target.value);
-                              if (!isNaN(val) && val > 0)
+                              if (!isNaN(val) && val > 0) {
                                 updateQuantity(item.id, val);
+                              }
                             }}
                             className="w-[48px] h-[43px] border border-gray-300 rounded-lg text-center text-[15px] text-black mb-1 focus:outline-none focus:border-black appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             aria-label="Change quantity"
@@ -246,7 +298,6 @@ const CartDrawer = () => {
               </div>
             </div>
 
-            {/* Footer */}
             <div className="px-8 py-6 bg-[#fffdfa] flex-shrink-0 border-t border-gray-200">
               <div className="flex flex-col gap-5">
                 <div className="flex items-center justify-between mb-1">
@@ -303,9 +354,7 @@ const CartDrawer = () => {
                   <div className="mt-2 w-full">
                     <button
                       type="button"
-                      onClick={() => {
-                        closeCart();
-                      }}
+                      onClick={closeCart}
                       className="flex w-full py-[16px] rounded-bluum bg-[#D5E5F2] hover:bg-[#c2d6e6] text-black text-center font-medium text-[20px] items-center justify-center gap-2 transition-colors border-none cursor-pointer"
                     >
                       <svg
@@ -319,43 +368,48 @@ const CartDrawer = () => {
                         viewBox="0 0 24 24"
                       >
                         <path
-                          d="M3.236 18.182a5.071 5.071 0 0 0 4.831 4.465 114.098 114.098 0 0 0 7.865-.001 5.07 5.07 0 0 0 4.831-4.464 23.03 23.03 0 0 0 .165-2.611c0-.881-.067-1.752-.165-2.61a5.07 5.07 0 0 0-4.83-4.465c-1.311-.046-2.622-.07-3.933-.069a109.9 109.9 0 0 0-3.933.069 5.07 5.07 0 0 0-4.83 4.466 23.158 23.158 0 0 0-.165 2.609c0 .883.067 1.754.164 2.61Z"
-                          fill="currentColor"
-                          fillOpacity=".12"
-                          stroke="currentColor"
-                        ></path>
-                        <path
-                          d="M17 8.43V6.285A5 5 0 0 0 7 6.286V8.43"
+                          d="M17 11.082V7.5a5 5 0 1 0-10 0v3.582"
+                          fill="none"
                           stroke="currentColor"
                           strokeLinecap="round"
-                          strokeLinejoin="round"
-                        ></path>
+                        />
                         <path
-                          d="M12 17.714a2.143 2.143 0 1 0 0-4.286 2.143 2.143 0 0 0 0 4.286Z"
+                          d="M7.5 11.5h9a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z"
+                          fill="none"
                           stroke="currentColor"
-                        ></path>
+                          strokeLinejoin="round"
+                        />
                       </svg>
-                      Secure Checkout
+                      Checkout
                     </button>
                   </div>
-
-                  <div className="flex items-center justify-center gap-2 text-black font-semibold text-[18px] mt-1">
-                    <span aria-hidden="true" className="shrink-0 -mt-[1px]">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 56 56"
-                        width="22"
-                        height="22"
-                        fill="currentColor"
-                      >
-                        <path d="M23.6641 52.3985C26.6172 55.375 29.3594 55.3516 32.3126 52.3985L35.9219 48.8125C36.2969 48.461 36.625 48.3203 37.1172 48.3203H42.1797C46.3749 48.3203 48.3204 46.3985 48.3204 42.1797V37.1172C48.3204 36.625 48.461 36.2969 48.8124 35.9219L52.3749 32.3125C55.3749 29.3594 55.3514 26.6172 52.3749 23.6641L48.8124 20.0547C48.461 19.7031 48.3204 19.3516 48.3204 18.8829V13.7969C48.3204 9.625 46.3985 7.6563 42.1797 7.6563H37.1172C36.625 7.6563 36.2969 7.5391 35.9219 7.1875L32.3126 3.6016C29.3594.625 26.6172.6485 23.6641 3.6016L20.0547 7.1875C19.7032 7.5391 19.3516 7.6563 18.8828 7.6563H13.7969C9.6016 7.6563 7.6563 9.5782 7.6563 13.7969V18.8829C7.6563 19.3516 7.5391 19.7031 7.1876 20.0547L3.6016 23.6641C.6251 26.6172.6485 29.3594 3.6016 32.3125L7.1876 35.9219C7.5391 36.2969 7.6563 36.625 7.6563 37.1172V42.1797C7.6563 46.375 9.6016 48.3203 13.7969 48.3203H18.8828C19.3516 48.3203 19.7032 48.461 20.0547 48.8125L23.6641 52.3985ZM24.0391 39.7891C23.3126 39.7891 22.8438 39.5547 22.4923 39.1563L14.6641 30.4609C14.336 30.086 14.1485 29.6172 14.1485 29.125C14.1485 28.0234 14.9923 27.2031 16.1876 27.2031C16.8204 27.2031 17.2891 27.4141 17.711 27.8594L23.9219 34.7266L35.9923 17.7344C36.461 17.0547 36.9297 16.7734 37.7501 16.7734C38.8985 16.7734 39.7188 17.6172 39.7188 18.7188C39.7188 19.1172 39.5547 19.586 39.2969 19.9609L25.6328 39.0625C25.2813 39.5078 24.7423 39.7891 24.0391 39.7891Z"></path>
-                      </svg>
-                    </span>
-                    <span className="tracking-tight">
-                      30 Day Money Back Guarantee
-                    </span>
-                  </div>
                 </form>
+
+                <div className="flex justify-center pt-1">
+                  <div className="flex items-center gap-2 text-[15px] text-black font-normal">
+                    <svg
+                      role="presentation"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      width="19"
+                      height="19"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M6.333 11.5V8a4.5 4.5 0 1 1 9 0v3.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M5 11.5h11a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1Z"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    30 Day Money Back Guarantee
+                  </div>
+                </div>
               </div>
             </div>
           </div>
