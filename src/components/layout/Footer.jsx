@@ -61,8 +61,14 @@ const Footer = () => {
                 {[
                   { href: "/shop", label: "Shop" },
                   { href: "/contact", label: "Contact Us" },
-                  { href: "/policies/terms", label: "Terms of Service" },
-                  { href: "/privacy-choices", label: "Your privacy choices" },
+                  {
+                    href: "/policies/terms-of-service",
+                    label: "Terms of Service",
+                  },
+                  {
+                    href: "/policies/privacy-policy",
+                    label: "Your privacy choices",
+                  },
                   { href: "/track", label: "Track Your Order" },
                 ].map((link) => (
                   <li key={link.href}>
@@ -81,12 +87,21 @@ const Footer = () => {
             <div>
               <ul className="flex flex-col gap-3">
                 {[
-                  { href: "/policies/privacy", label: "Privacy Policy" },
-                  { href: "/policies/refunds", label: "Returns & Refunds" },
-                  { href: "/pages/waiver", label: "Waiver Agreement" },
-                  { href: "/policies/shipping", label: "Shipping Policy" },
+                  { href: "/policies/privacy-policy", label: "Privacy Policy" },
                   {
-                    href: "/pages/payment-policy",
+                    href: "/policies/refund-policy",
+                    label: "Returns & Refunds",
+                  },
+                  {
+                    href: "/pages/indemnity-waiver",
+                    label: "Waiver Agreement",
+                  },
+                  {
+                    href: "/policies/shipping-policy",
+                    label: "Shipping Policy",
+                  },
+                  {
+                    href: "/pages/payment-billing-policy",
                     label: "Payment & Billing Policy",
                   },
                 ].map((link) => (

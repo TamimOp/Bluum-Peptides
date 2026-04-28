@@ -1,47 +1,47 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { useEffect } from "react";
 
 // Layout
-import AnnouncementBar from './components/layout/AnnouncementBar'
-import Navbar from './components/layout/Navbar'
-import Footer from './components/layout/Footer'
-import MobileMenu from './components/layout/MobileMenu'
+import AnnouncementBar from "./components/layout/AnnouncementBar";
+import Navbar from "./components/layout/Navbar";
+import Footer from "./components/layout/Footer";
+import MobileMenu from "./components/layout/MobileMenu";
 
 // Modals
-import AgeGateModal from './components/modals/AgeGateModal'
-import SearchModal from './components/modals/SearchModal'
-import QuickAddModal from './components/modals/QuickAddModal'
-import CartDrawer from './components/cart/CartDrawer'
-import NewsletterPopup from './components/modals/NewsletterPopup'
+import AgeGateModal from "./components/modals/AgeGateModal";
+import SearchModal from "./components/modals/SearchModal";
+import QuickAddModal from "./components/modals/QuickAddModal";
+import CartDrawer from "./components/cart/CartDrawer";
+import NewsletterPopup from "./components/modals/NewsletterPopup";
 
 // Pages
-import Home from './pages/Home'
-import Shop from './pages/Shop'
-import ProductDetail from './pages/ProductDetail'
-import Cart from './pages/Cart'
-import Checkout from './pages/Checkout'
-import About from './pages/About'
-import Contact from './pages/Contact'
-import Search from './pages/Search'
-import Track from './pages/Track'
+import Home from "./pages/Home";
+import Shop from "./pages/Shop";
+import ProductDetail from "./pages/ProductDetail";
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Search from "./pages/Search";
+import Track from "./pages/Track";
 
 // Account
-import Login from './pages/account/Login'
-import Register from './pages/account/Register'
-import Dashboard from './pages/account/Dashboard'
-import OrderDetail from './pages/account/OrderDetail'
+import Login from "./pages/account/Login";
+import Register from "./pages/account/Register";
+import Dashboard from "./pages/account/Dashboard";
+import OrderDetail from "./pages/account/OrderDetail";
 
 // Policies
-import PolicyPage from './pages/policies/PolicyPage'
-import StaticPage from './pages/policies/StaticPage'
+import PolicyPage from "./pages/policies/PolicyPage";
+import StaticPage from "./pages/policies/StaticPage";
 
 // Scroll to top on route change
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
-  return null
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
 }
 
 function App() {
@@ -85,27 +85,52 @@ function App() {
 
           {/* Policies */}
           <Route path="/policies/:type" element={<PolicyPage />} />
+          <Route
+            path="/privacy-choices"
+            element={<Navigate to="/policies/privacy-policy" replace />}
+          />
           <Route path="/pages/waiver" element={<StaticPage type="waiver" />} />
-          <Route path="/pages/payment-policy" element={<StaticPage type="payment-policy" />} />
+          <Route
+            path="/pages/indemnity-waiver"
+            element={<StaticPage type="waiver" />}
+          />
+          <Route
+            path="/pages/payment-policy"
+            element={<StaticPage type="payment-policy" />}
+          />
+          <Route
+            path="/pages/payment-billing-policy"
+            element={<StaticPage type="payment-policy" />}
+          />
 
           {/* 404 */}
-          <Route path="*" element={
-            <div className="min-h-[60vh] flex items-center justify-center">
-              <div className="text-center">
-                <h1 className="text-6xl font-bold text-bluum-text mb-4">404</h1>
-                <p className="text-bluum-text-secondary mb-6">Page not found</p>
-                <a href="/" className="px-6 py-3 rounded-bluum bg-bluum-text text-white text-sm font-medium hover:bg-bluum-accent-hover transition-colors">
-                  Go Home
-                </a>
+          <Route
+            path="*"
+            element={
+              <div className="min-h-[60vh] flex items-center justify-center">
+                <div className="text-center">
+                  <h1 className="text-6xl font-bold text-bluum-text mb-4">
+                    404
+                  </h1>
+                  <p className="text-bluum-text-secondary mb-6">
+                    Page not found
+                  </p>
+                  <a
+                    href="/"
+                    className="px-6 py-3 rounded-bluum bg-bluum-text text-white text-sm font-medium hover:bg-bluum-accent-hover transition-colors"
+                  >
+                    Go Home
+                  </a>
+                </div>
               </div>
-            </div>
-          } />
+            }
+          />
         </Routes>
       </main>
 
       <Footer />
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
