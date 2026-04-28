@@ -1,5 +1,5 @@
-@import url('https://api.fontshare.com/v2/css?f[]=switzer@300,400,500,600,700,800,900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
+@import url("https://api.fontshare.com/v2/css?f[]=switzer@300,400,500,600,700,800,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -19,9 +19,13 @@ html {
 }
 
 body {
-  font-family: 'Switzer', system-ui, -apple-system, sans-serif;
-  background-color: #FFFDFB;
-  color: #24201F;
+  font-family:
+    "Switzer",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background-color: #fffdfb;
+  color: #24201f;
   line-height: 1.6;
 }
 
@@ -30,20 +34,20 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #F0EFEB;
+  background: #f0efeb;
 }
 ::-webkit-scrollbar-thumb {
-  background: #B8B5B0;
+  background: #b8b5b0;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9A9895;
+  background: #9a9895;
 }
 
 /* ── Selection ── */
 ::selection {
-  background: #24201F;
-  color: #FFFDFB;
+  background: #24201f;
+  color: #fffdfb;
 }
 
 /* ── Custom Utilities ── */
@@ -51,22 +55,28 @@ body {
   .text-balance {
     text-wrap: balance;
   }
-  
+
   .animate-shimmer {
-    background: linear-gradient(90deg, #F0EFEB 25%, #E8E7E3 50%, #F0EFEB 75%);
+    background: linear-gradient(90deg, #f0efeb 25%, #e8e7e3 50%, #f0efeb 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
   }
 }
 
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* ── Custom Cursors ── */
 .cursor-close-outside {
-  cursor: url('./assets/cursor-close.svg') 28 28, pointer;
+  cursor:
+    url("./assets/cursor-close.svg") 28 28,
+    pointer;
 }
 
 /* ── Drawer overlay ── */
@@ -93,4 +103,45 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* ── Shop Price Range ── */
+.price-range-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.price-range-thumb::-webkit-slider-runnable-track {
+  height: 0;
+}
+
+.price-range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #24201f;
+  border: 2px solid #24201f;
+  cursor: pointer;
+  pointer-events: auto;
+  margin-top: -8px;
+}
+
+.price-range-thumb::-moz-range-track {
+  height: 0;
+  background: transparent;
+  border: none;
+}
+
+.price-range-thumb::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #24201f;
+  border: 2px solid #24201f;
+  cursor: pointer;
+  pointer-events: auto;
 }
