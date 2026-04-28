@@ -334,8 +334,8 @@ const ProductDetail = () => {
   return (
     <div className="min-h-screen">
       {/* Product Content */}
-      <div className="max-w-[1300px] mx-auto px-6 lg:px-10 py-10 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+      <div className="max-w-[1460px] mx-auto px-6 lg:px-20 py-10 lg:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
           {/* Images */}
           <div>
             <div className="aspect-square rounded-bluum-xl overflow-hidden bg-bluum-bg-alt mb-3">
@@ -372,19 +372,19 @@ const ProductDetail = () => {
           </div>
 
           {/* Product Info */}
-          <div className="lg:py-4">
-            <h1 className="text-heading-1 text-bluum-text mb-3">
+          <div className="lg:py-0">
+            <h1 className="text-heading-1 text-bluum-text md:text-[60px]">
               {mergedProduct.title}
             </h1>
 
             {/* Lab Badges */}
             {(productMetaBadges.length > 0 || isFetchingProductExtras) && (
-              <div className="flex flex-wrap gap-2 mb-8">
+              <div className="flex flex-wrap gap-2 mt-[16px] mb-[16px]">
                 {productMetaBadges.length > 0
                   ? productMetaBadges.map((badge) => (
                       <span
                         key={badge.key}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2] text-[11px] font-medium text-bluum-text"
+                        className="inline-flex items-center gap-[5px] px-[7px] py-[3px] rounded-full bg-[#eaeaea] text-[11px] font-medium text-bluum-text"
                       >
                         <img
                           src={badge.icon}
@@ -409,8 +409,8 @@ const ProductDetail = () => {
 
             {/* Variant Selector */}
             {hasVariantSelector && (
-              <div className="mb-6">
-                <p className="text-[17px] text-[#191919] mb-3">
+              <div className="mb-6 mt-6">
+                <p className="text-xl text-bluum-text mb-2 font-medium">
                   Size: {variant.title}
                 </p>
                 <div className="flex gap-2">
@@ -497,7 +497,7 @@ const ProductDetail = () => {
             <button
               onClick={handleAddToCart}
               disabled={!variant.availableForSale}
-              className="w-full py-[18px] rounded-[8px] bg-[#C8DAE8] text-[#111] font-semibold text-[16px] hover:bg-[#b0c8db] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed mb-5"
+              className="w-full py-[18px] rounded-[8px] bg-[#C8DAE8] text-bluum-text font-semibold text-[20px] hover:bg-[#b0c8db] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed mb-5"
             >
               {variant.availableForSale ? "Add to cart" : "Sold Out"}
             </button>
@@ -507,14 +507,14 @@ const ProductDetail = () => {
               {guarantees.map((g, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-col items-center gap-1.5 w-[13%] min-w-[52px]"
+                  className="flex flex-col items-center gap-1 w-[13%] min-w-[52px]"
                 >
                   <img
                     src={g.icon}
                     alt={g.label.replace("\n", " ")}
-                    className="w-10 h-10 object-contain"
+                    className="w-12 h-12 object-contain"
                   />
-                  <span className="text-[9px] text-center text-[#555] leading-tight whitespace-pre-line font-medium">
+                  <span className="text-[11px] text-center text-[#24201fbf] leading-tight whitespace-pre-line font-medium">
                     {g.label}
                   </span>
                 </div>
@@ -522,11 +522,11 @@ const ProductDetail = () => {
             </div>
 
             {/* Research Use Only */}
-            <div className="bg-[#f5f5f5] rounded-[16px] p-6 text-center lg:text-left">
-              <p className="text-sm font-bold text-[#111] mb-2.5 tracking-wide uppercase">
+            <div className="bg-[#eaeaea] rounded-[40px] p-10 text-center lg:text-left shadow-[0_22px_45px_#14121114] border border-[rgba(36,33,31,0.08)]">
+              <p className="text-xl font-bold text-[#2F2B28] mb-1 tracking-wide uppercase">
                 RESEARCH USE ONLY
               </p>
-              <p className="text-[14.5px] text-[#444] leading-[1.6]">
+              <p className="text-xl text-[#2F2B28] leading-[1.6] font-medium">
                 These compounds are NOT intended for human consumption, clinical
                 use, or veterinary applications. We are not affiliated with any
                 pharmaceutical companies or their commercial medications. By
@@ -543,19 +543,19 @@ const ProductDetail = () => {
         </div>
 
         {/* About Section */}
-        <div className="mt-20 max-w-[972px] mx-auto">
-          <h2 className="text-[28px] md:text-[32px] font-bold text-[#111] mb-6 tracking-tight">
+        <div className="mt-20 max-w-[972px] mx-auto pb-10 lg:pb-20">
+          <h2 className="text-[28px] md:text-[48px] font-semibold text-bluum-text mb-6 tracking-tight">
             About {mergedProduct.title}
           </h2>
           <div
-            className="text-[16px] text-[#444] leading-[1.8]"
+            className="text-xl text-bluum-text leading-[1.8] font-medium"
             dangerouslySetInnerHTML={{ __html: aboutHtml }}
           />
         </div>
 
         {/* Chemical Formulation Table */}
         {mergedProduct.specs && Object.keys(mergedProduct.specs).length > 0 && (
-          <div className="mt-12 max-w-[972px] mx-auto">
+          <div className="max-w-[800px] mx-auto">
             <div className="rounded-[12px] overflow-hidden border border-white">
               <table
                 className="w-full border-collapse"
@@ -566,12 +566,12 @@ const ProductDetail = () => {
                     ([key, value], i) => (
                       <tr
                         key={key}
-                        className="border-b border-white last:border-0 hover:bg-black/5 transition-colors"
+                        className="border-b-2 border-white last:border-0 hover:bg-black/5 transition-colors"
                       >
-                        <th className="text-left text-[14px] font-semibold text-[#111] px-6 py-4 w-[280px] bg-[#C8DAE8]/60 align-top">
+                        <th className="text-left text-[16px] font-semibold text-bluum-text px-[18px] py-[14px] w-[280px] bg-[#C8DAE8] align-top">
                           {formatSpecLabel(key)}
                         </th>
-                        <td className="text-[14.5px] text-[#222] px-6 py-4 bg-[#C8DAE8]/20 align-top leading-relaxed">
+                        <td className="text-[14px] text-bluum-text px-[18px] py-[14px] bg-[#eaeaea] align-top leading-relaxed">
                           {value}
                         </td>
                       </tr>
