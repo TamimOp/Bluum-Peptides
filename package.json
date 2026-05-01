@@ -14,6 +14,10 @@
   "license": "ISC",
   "dependencies": {
     "@tanstack/react-query": "^5.99.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "node-fetch": "^3.3.2",
+    "dotenv": "^16.1.4",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-router-dom": "^7.14.0",

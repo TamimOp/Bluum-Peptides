@@ -1,12 +1,32 @@
 import { create } from "zustand";
 
+// Persist cart to localStorage under this key
+const CART_STORAGE_KEY = "bluum_cart";
+
+// Load saved items (if any)
+const loadSavedItems = () => {
+  try {
+    if (typeof window === "undefined") return [];
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    // Support older formats where the whole state or an object was saved
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && Array.isArray(parsed.items)) return parsed.items;
+    return [];
+  } catch (err) {
+    console.error("Failed to load saved cart:", err);
+    return [];
+  }
+};
+
 const FREE_SHIPPING_THRESHOLD = 150;
 
 const buildPricingKey = ({ variantId, price, compareAtPrice, bundleLabel }) =>
   [variantId, price || "", compareAtPrice || "", bundleLabel || ""].join("|");
 
 const useCartStore = create((set, get) => ({
-  items: [],
+  items: loadSavedItems(),
   isOpen: false,
 
   // Computed
@@ -113,5 +133,19 @@ const useCartStore = create((set, get) => ({
 
   clearCart: () => set({ items: [] }),
 }));
+
+// Subscribe to changes in `items` and persist them to localStorage
+// Subscribe with correct (selector, listener) order - persist only the items array
+useCartStore.subscribe(
+  (state) => state.items,
+  (items) => {
+    try {
+      if (typeof window === "undefined") return;
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch (err) {
+      console.error("Failed to save cart:", err);
+    }
+  },
+);
 
 export default useCartStore;

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useCartStore from "../../store/cartStore";
 import { formatPrice } from "../../lib/utils";
 
@@ -36,6 +36,8 @@ const CartDrawer = () => {
     getFreeShippingProgress,
     getFreeShippingRemaining,
   } = useCartStore();
+
+  const navigate = useNavigate();
 
   const subtotal = getSubtotal();
   const freeShippingProgress = getFreeShippingProgress();
@@ -347,14 +349,17 @@ const CartDrawer = () => {
                   </label>
 
                   <p className="text-[16px] text-[#24201F] font-normal leading-[1.5]">
-                    You must sign in to check out. If you're not signed in,
-                    Secure Checkout will redirect you to sign in first.
+                    Proceed to secure checkout. You can complete your purchase
+                    as a guest — signing in is optional.
                   </p>
 
                   <div className="mt-2 w-full">
                     <button
                       type="button"
-                      onClick={closeCart}
+                      onClick={() => {
+                        closeCart();
+                        navigate("/checkout");
+                      }}
                       className="flex w-full py-[16px] rounded-bluum bg-[#D5E5F2] hover:bg-[#c2d6e6] text-black text-center font-medium text-[20px] items-center justify-center gap-2 transition-colors border-none cursor-pointer"
                     >
                       <svg

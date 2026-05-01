@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useCartStore from "../store/cartStore";
 import { formatPrice } from "../lib/utils";
+import { createWooCommerceOrder } from "../api/orders";
 
 const Checkout = () => {
-  const { items, getSubtotal, getFreeShippingRemaining } = useCartStore();
+  const navigate = useNavigate();
+  const { items, getSubtotal, getFreeShippingRemaining, clearCart } =
+    useCartStore();
   const subtotal = getSubtotal();
   const freeShippingRemaining = getFreeShippingRemaining();
   const shipping = freeShippingRemaining <= 0 ? 0 : 9.99;
@@ -21,16 +24,130 @@ const Checkout = () => {
     zip: "",
     phone: "",
   });
-  const [step, setStep] = useState("info"); // 'info' | 'shipping' | 'payment' | 'confirmed'
+  const [shippingMethod, setShippingMethod] = useState("standard");
+  const [step, setStep] = useState("info"); // 'info' | 'shipping' | 'payment' | 'confirmed' | 'error'
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (step === "info") setStep("shipping");
-    else if (step === "shipping") setStep("payment");
-    else if (step === "payment") setStep("confirmed");
+    setErrorMessage("");
+
+    if (step === "info") {
+      setStep("shipping");
+    } else if (step === "shipping") {
+      setStep("payment");
+    } else if (step === "payment") {
+      await handlePlaceOrder();
+    }
+  };
+
+  const handlePlaceOrder = async () => {
+    setIsLoading(true);
+    setErrorMessage("");
+
+    try {
+      // Validate form
+      if (
+        !form.email ||
+        !form.firstName ||
+        !form.lastName ||
+        !form.address ||
+        !form.city ||
+        !form.state ||
+        !form.zip
+      ) {
+        setErrorMessage("Please fill in all required fields");
+        setIsLoading(false);
+        return;
+      }
+
+      if (items.length === 0) {
+        setErrorMessage("Your cart is empty");
+        setIsLoading(false);
+        return;
+      }
+
+      // Build order payload for WooCommerce
+      const orderPayload = {
+        customer: {
+          email: form.email,
+          firstName: form.firstName,
+          lastName: form.lastName,
+          phone: form.phone || "",
+        },
+        billing: {
+          firstName: form.firstName,
+          lastName: form.lastName,
+          address1: form.address,
+          address2: form.apartment || "",
+          city: form.city,
+          state: form.state,
+          postcode: form.zip,
+          country: "US", // Default to US, adjust if needed
+          email: form.email,
+          phone: form.phone || "",
+        },
+        shipping: {
+          firstName: form.firstName,
+          lastName: form.lastName,
+          address1: form.address,
+          address2: form.apartment || "",
+          city: form.city,
+          state: form.state,
+          postcode: form.zip,
+          country: "US",
+        },
+        lineItems: items.map((item) => ({
+          productId: parseInt(item.productId),
+          variationId: parseInt(item.variantId),
+          quantity: item.quantity,
+          subtotal: (parseFloat(item.price) * item.quantity).toFixed(2),
+        })),
+        shippingLines: [
+          {
+            method: shippingMethod,
+            methodTitle:
+              shippingMethod === "standard"
+                ? "Standard Shipping (3-5 days)"
+                : "Next-Day Shipping",
+            total: shipping.toFixed(2),
+          },
+        ],
+        paymentMethod: "gmpay", // Adjust based on your WC payment gateway key
+        paymentMethodTitle: "GmPay",
+        status: "pending", // Will be updated after payment on WC side
+        total: total.toFixed(2),
+      };
+
+      console.log("Creating order with payload:", orderPayload);
+
+      // Call backend to create WooCommerce order
+      const orderResponse = await createWooCommerceOrder(orderPayload);
+      console.log("Order created:", orderResponse);
+
+      if (!orderResponse.id) {
+        throw new Error("Order creation failed - no order ID returned");
+      }
+
+      // Clear cart after successful order creation
+      clearCart();
+
+      // Redirect to WordPress payment page
+      const paymentUrl = `${import.meta.env.VITE_WP_BASE_URL}/checkout/order-pay/${orderResponse.id}/?pay_for_order=true&key=${orderResponse.orderKey || ""}`;
+      window.location.href = paymentUrl;
+    } catch (error) {
+      console.error("Order submission error:", error);
+      setErrorMessage(
+        error.message || "Failed to place order. Please try again.",
+      );
+      setStep("error");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (items.length === 0 && step !== "confirmed") {
@@ -219,11 +336,22 @@ const Checkout = () => {
                     Shipping Method
                   </h3>
                   <div className="space-y-3">
-                    <label className="flex items-center justify-between p-4 rounded-bluum-lg border-2 border-bluum-text cursor-pointer bg-bluum-bg-alt/30">
+                    <label
+                      className={`flex items-center justify-between p-4 rounded-bluum-lg cursor-pointer transition-colors ${
+                        shippingMethod === "standard"
+                          ? "border-2 border-bluum-text bg-bluum-bg-alt/30"
+                          : "border border-bluum-border hover:border-bluum-text/30"
+                      }`}
+                    >
                       <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 rounded-full border-2 border-bluum-text flex items-center justify-center">
-                          <div className="w-2 h-2 rounded-full bg-bluum-text" />
-                        </div>
+                        <input
+                          type="radio"
+                          name="shipping"
+                          value="standard"
+                          checked={shippingMethod === "standard"}
+                          onChange={(e) => setShippingMethod(e.target.value)}
+                          className="w-4 h-4"
+                        />
                         <div>
                           <p className="text-sm font-medium text-bluum-text">
                             Standard Shipping (3-5 days)
@@ -237,9 +365,22 @@ const Checkout = () => {
                         {freeShippingRemaining <= 0 ? "FREE" : "$9.99"}
                       </span>
                     </label>
-                    <label className="flex items-center justify-between p-4 rounded-bluum-lg border border-bluum-border cursor-pointer hover:border-bluum-text/30 transition-colors">
+                    <label
+                      className={`flex items-center justify-between p-4 rounded-bluum-lg cursor-pointer transition-colors ${
+                        shippingMethod === "nextday"
+                          ? "border-2 border-bluum-text bg-bluum-bg-alt/30"
+                          : "border border-bluum-border hover:border-bluum-text/30"
+                      }`}
+                    >
                       <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 rounded-full border-2 border-bluum-border" />
+                        <input
+                          type="radio"
+                          name="shipping"
+                          value="nextday"
+                          checked={shippingMethod === "nextday"}
+                          onChange={(e) => setShippingMethod(e.target.value)}
+                          className="w-4 h-4"
+                        />
                         <div>
                           <p className="text-sm font-medium text-bluum-text">
                             Next-Day Shipping
@@ -285,26 +426,70 @@ const Checkout = () => {
                       </svg>
                     </div>
                     <p className="text-sm text-bluum-text font-medium mb-1">
-                      Secure Payment Link
+                      Secure Payment via GmPay
                     </p>
                     <p className="text-xs text-bluum-text-secondary leading-relaxed">
-                      After you place your order, we'll email you a secure
-                      payment link. No card information is collected on this
-                      page.
+                      After you place your order, you'll be redirected to our
+                      secure checkout to complete payment via GmPay. Your
+                      information is protected and encrypted.
                     </p>
+                  </div>
+                </div>
+              )}
+
+              {step === "error" && (
+                <div>
+                  <div className="bg-red-50 rounded-bluum-lg p-6 text-center border border-red-200">
+                    <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#dc2626"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                      </svg>
+                    </div>
+                    <p className="text-sm text-red-900 font-medium mb-2">
+                      Order Error
+                    </p>
+                    <p className="text-xs text-red-700 leading-relaxed mb-4">
+                      {errorMessage}
+                    </p>
+                    <button
+                      onClick={() => {
+                        setStep("info");
+                        setErrorMessage("");
+                      }}
+                      className="text-xs text-red-700 hover:text-red-900 underline font-medium"
+                    >
+                      Go back to checkout
+                    </button>
                   </div>
                 </div>
               )}
 
               <button
                 type="submit"
-                className="w-full mt-8 py-4 rounded-bluum bg-bluum-text text-white font-medium text-[15px] hover:bg-bluum-accent-hover transition-colors"
+                disabled={isLoading}
+                className={`w-full mt-8 py-4 rounded-bluum font-medium text-[15px] transition-colors ${
+                  isLoading
+                    ? "bg-bluum-text/50 text-white cursor-not-allowed"
+                    : "bg-bluum-text text-white hover:bg-bluum-accent-hover"
+                }`}
               >
-                {step === "info"
-                  ? "Continue to Shipping"
-                  : step === "shipping"
-                    ? "Continue to Payment"
-                    : "Place Order"}
+                {isLoading
+                  ? "Processing..."
+                  : step === "info"
+                    ? "Continue to Shipping"
+                    : step === "shipping"
+                      ? "Continue to Payment"
+                      : "Place Order"}
               </button>
             </form>
           </div>
