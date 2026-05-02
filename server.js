@@ -128,17 +128,12 @@ app.post("/api/woocommerce/orders", async (req, res) => {
     };
 
     // Call WooCommerce REST API
-    const url = `${WP_BASE_URL}/wp-json/wc/v3/orders`;
-    const oauthSignature = generateOAuthSignature("POST", url);
-
-    const authHeader = `OAuth ${Object.entries(oauthSignature)
-      .map(([key, value]) => `${key}="${encodeURIComponent(value)}"`)
-      .join(", ")}`;
+    // Some hosts block OAuth/header auth; use query param auth on the server as a fallback
+    const url = `${WP_BASE_URL}/wp-json/wc/v3/orders?consumer_key=${WC_CONSUMER_KEY}&consumer_secret=${WC_CONSUMER_SECRET}`;
 
     const response = await fetch(url, {
       method: "POST",
       headers: {
-        Authorization: authHeader,
         "Content-Type": "application/json",
         "User-Agent": "Bluum-Peptides-React/1.0",
       },
@@ -183,17 +178,11 @@ app.post("/api/woocommerce/orders", async (req, res) => {
 app.get("/api/woocommerce/orders/:orderId", async (req, res) => {
   try {
     const { orderId } = req.params;
-    const url = `${WP_BASE_URL}/wp-json/wc/v3/orders/${orderId}`;
-    const oauthSignature = generateOAuthSignature("GET", url);
-
-    const authHeader = `OAuth ${Object.entries(oauthSignature)
-      .map(([key, value]) => `${key}="${encodeURIComponent(value)}"`)
-      .join(", ")}`;
+    const url = `${WP_BASE_URL}/wp-json/wc/v3/orders/${orderId}?consumer_key=${WC_CONSUMER_KEY}&consumer_secret=${WC_CONSUMER_SECRET}`;
 
     const response = await fetch(url, {
       method: "GET",
       headers: {
-        Authorization: authHeader,
         "User-Agent": "Bluum-Peptides-React/1.0",
       },
     });
@@ -267,7 +256,7 @@ app.get("/api/test/wordpress", async (req, res) => {
  */
 app.get("/api/test/woocommerce", async (req, res) => {
   try {
-    // First try: OAuth with v3 API (REST)
+    // Primary test: try v3 REST with OAuth header
     const url = `${WP_BASE_URL}/wp-json/wc/v3/orders?per_page=1`;
     const oauthSignature = generateOAuthSignature("GET", url);
 
@@ -278,7 +267,6 @@ app.get("/api/test/woocommerce", async (req, res) => {
     console.log("Testing WooCommerce OAuth...");
     console.log(`URL: ${url}`);
     console.log(`Consumer Key: ${WC_CONSUMER_KEY.substring(0, 10)}...`);
-    console.log(`OAuth Header Length: ${authHeader.length}`);
 
     const response = await fetch(url, {
       method: "GET",
@@ -288,61 +276,74 @@ app.get("/api/test/woocommerce", async (req, res) => {
       },
     });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-
-      // Try second approach: Basic Auth
-      console.log("OAuth failed, trying Basic Auth...");
-      const basicAuth = Buffer.from(
-        `${WC_CONSUMER_KEY}:${WC_CONSUMER_SECRET}`,
-      ).toString("base64");
-
-      const response2 = await fetch(url, {
-        method: "GET",
-        headers: {
-          Authorization: `Basic ${basicAuth}`,
-          "User-Agent": "Bluum-Peptides-React/1.0",
-        },
-      });
-
-      const errorData2 = await response2.json();
-
-      return res.status(401).json({
-        success: false,
-        message: `WooCommerce API rejected credentials (${response.status})`,
-        error: errorData,
-        basicAuthAttempt: {
-          status: response2.status,
-          error: errorData2,
-        },
-        debugging: {
-          url: url,
-          keyPresent: !!WC_CONSUMER_KEY,
-          secretPresent: !!WC_CONSUMER_SECRET,
-          keyLength: WC_CONSUMER_KEY.length,
-          secretLength: WC_CONSUMER_SECRET.length,
-          authHeaderLength: authHeader.length,
-          basicAuthHeaderLength: `Basic ${basicAuth}`.length,
-          suggestions: [
-            "1. Verify WC REST API credentials in WordPress admin",
-            "2. Check if credentials have 'Read/Write' permissions",
-            "3. Ensure API user is not disabled",
-            "4. Try regenerating the credentials",
-            "5. Verify HTTPS certificate is valid",
-          ],
-        },
+    if (response.ok) {
+      const data = await response.json();
+      return res.json({
+        success: true,
+        message: "WooCommerce OAuth credentials are valid (header)",
+        sampledOrders: data.length > 0 ? data.slice(0, 1) : [],
       });
     }
 
-    const data = await response.json();
-    res.json({
-      success: true,
-      message: "WooCommerce OAuth credentials are valid",
-      sampledOrders: data.length > 0 ? data.slice(0, 1) : [],
-      credentials: {
+    // If header-based auth fails, try Basic Auth
+    console.log("OAuth header failed, trying Basic Auth...");
+    const basicAuth = Buffer.from(
+      `${WC_CONSUMER_KEY}:${WC_CONSUMER_SECRET}`,
+    ).toString("base64");
+
+    const response2 = await fetch(url, {
+      method: "GET",
+      headers: {
+        Authorization: `Basic ${basicAuth}`,
+        "User-Agent": "Bluum-Peptides-React/1.0",
+      },
+    });
+
+    if (response2.ok) {
+      const data = await response2.json();
+      return res.json({
+        success: true,
+        message: "WooCommerce credentials work via Basic Auth",
+        sampledOrders: data.length > 0 ? data.slice(0, 1) : [],
+      });
+    }
+
+    // If both header methods fail, try query-param (consumer_key/consumer_secret)
+    console.log("Header auth failed, trying query-param auth...");
+    const urlWithKeys = `${WP_BASE_URL}/wp-json/wc/v3/orders?per_page=1&consumer_key=${WC_CONSUMER_KEY}&consumer_secret=${WC_CONSUMER_SECRET}`;
+
+    const response3 = await fetch(urlWithKeys, {
+      method: "GET",
+      headers: { "User-Agent": "Bluum-Peptides-React/1.0" },
+    });
+
+    if (response3.ok) {
+      const data = await response3.json();
+      return res.json({
+        success: true,
+        message: "WooCommerce credentials work via query-param auth",
+        sampledOrders: data.length > 0 ? data.slice(0, 1) : [],
+      });
+    }
+
+    // All attempts failed — return diagnostic info
+    const err1 = await response.json().catch(() => ({}));
+    const err2 = await response2.json().catch(() => ({}));
+    const err3 = await response3.json().catch(() => ({}));
+
+    return res.status(401).json({
+      success: false,
+      message: `All auth attempts failed`,
+      results: {
+        headerAuth: { status: response.status, error: err1 },
+        basicAuth: { status: response2.status, error: err2 },
+        queryParam: { status: response3.status, error: err3 },
+      },
+      debugging: {
+        url: url,
+        urlWithKeys: urlWithKeys,
         keyPresent: !!WC_CONSUMER_KEY,
         secretPresent: !!WC_CONSUMER_SECRET,
-        wpBaseUrl: WP_BASE_URL,
       },
     });
   } catch (error) {
