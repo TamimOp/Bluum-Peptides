@@ -3,6 +3,15 @@ import { create } from "zustand";
 // Persist cart to localStorage under this key
 const CART_STORAGE_KEY = "bluum_cart";
 
+const saveItems = (items) => {
+  try {
+    if (typeof window === "undefined") return;
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+  } catch (err) {
+    console.error("Failed to save cart:", err);
+  }
+};
+
 // Load saved items (if any)
 const loadSavedItems = () => {
   try {
@@ -88,64 +97,63 @@ const useCartStore = create((set, get) => ({
           ...newItems[existingIndex],
           quantity: newItems[existingIndex].quantity + quantity,
         };
+        saveItems(newItems);
         return { items: newItems, isOpen: true };
       }
 
+      const nextItems = [
+        ...state.items,
+        {
+          id: `line-${Date.now()}`,
+          productId: product.id,
+          variantId: variant.id,
+          handle: product.handle,
+          title: product.title,
+          variantTitle: variant.title,
+          price,
+          compareAtPrice,
+          pricingKey,
+          bundleLabel,
+          bundleSavings: options.bundleSavings ?? "",
+          image: product.images[0]?.url || "",
+          quantity,
+        },
+      ];
+
+      saveItems(nextItems);
+
       return {
-        items: [
-          ...state.items,
-          {
-            id: `line-${Date.now()}`,
-            productId: product.id,
-            variantId: variant.id,
-            handle: product.handle,
-            title: product.title,
-            variantTitle: variant.title,
-            price,
-            compareAtPrice,
-            pricingKey,
-            bundleLabel,
-            bundleSavings: options.bundleSavings ?? "",
-            image: product.images[0]?.url || "",
-            quantity,
-          },
-        ],
+        items: nextItems,
         isOpen: true,
       };
     }),
 
   removeItem: (lineId) =>
-    set((state) => ({
-      items: state.items.filter((item) => item.id !== lineId),
-    })),
+    set((state) => {
+      const nextItems = state.items.filter((item) => item.id !== lineId);
+      saveItems(nextItems);
+      return { items: nextItems };
+    }),
 
   updateQuantity: (lineId, quantity) =>
     set((state) => {
       if (quantity <= 0) {
-        return { items: state.items.filter((item) => item.id !== lineId) };
+        const nextItems = state.items.filter((item) => item.id !== lineId);
+        saveItems(nextItems);
+        return { items: nextItems };
       }
-      return {
-        items: state.items.map((item) =>
-          item.id === lineId ? { ...item, quantity } : item,
-        ),
-      };
+
+      const nextItems = state.items.map((item) =>
+        item.id === lineId ? { ...item, quantity } : item,
+      );
+      saveItems(nextItems);
+      return { items: nextItems };
     }),
 
-  clearCart: () => set({ items: [] }),
-}));
-
-// Subscribe to changes in `items` and persist them to localStorage
-// Subscribe with correct (selector, listener) order - persist only the items array
-useCartStore.subscribe(
-  (state) => state.items,
-  (items) => {
-    try {
-      if (typeof window === "undefined") return;
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-    } catch (err) {
-      console.error("Failed to save cart:", err);
-    }
+  clearCart: () => {
+    saveItems([]);
+    set({ items: [] });
   },
-);
+}));
 
 export default useCartStore;
