@@ -6,6 +6,7 @@ const Search = () => {
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q") || "";
   const { data: results = [], isLoading } = useSearchProductsQuery(query);
+  const filteredResults = results.filter(p => p.title !== "Shipping Insurance");
 
   return (
     <div className="min-h-screen bg-bluum-bg">
@@ -14,7 +15,7 @@ const Search = () => {
         <p className="text-sm text-bluum-text-secondary mb-8">
           {query ? (
             <>
-              Showing {results.length} result{results.length !== 1 ? "s" : ""}{" "}
+              Showing {filteredResults.length} result{filteredResults.length !== 1 ? "s" : ""}{" "}
               for "<strong>{query}</strong>"
             </>
           ) : (
@@ -26,8 +27,8 @@ const Search = () => {
           <div className="text-center py-20">
             <p className="text-bluum-text-secondary">Searching products...</p>
           </div>
-        ) : results.length > 0 ? (
-          <ProductGrid products={results} columns={4} />
+        ) : filteredResults.length > 0 ? (
+          <ProductGrid products={filteredResults} columns={4} />
         ) : query ? (
           <div className="text-center py-20">
             <p className="text-bluum-text-secondary">

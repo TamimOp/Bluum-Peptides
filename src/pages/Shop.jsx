@@ -195,7 +195,7 @@ const Shop = () => {
   ]);
 
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    let result = [...products].filter(p => p.title !== "Shipping Insurance");
 
     if (inStockOnly) {
       result = result.filter((p) => p.availableForSale);

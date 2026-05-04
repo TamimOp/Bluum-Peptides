@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import useCartStore from "../store/cartStore";
 import { formatPrice } from "../lib/utils";
+import { useProductsQuery } from "../api/woocommerce";
 
 const Cart = () => {
   const {
@@ -10,7 +11,13 @@ const Cart = () => {
     getSubtotal,
     getFreeShippingProgress,
     getFreeShippingRemaining,
+    addItem,
   } = useCartStore();
+
+  const { data: allProducts = [] } = useProductsQuery();
+  const shippingInsuranceProduct = allProducts.find(p => p.title === "Shipping Insurance");
+  const isShippingInsuranceInCart = items.some(item => item.title === "Shipping Insurance");
+
   const subtotal = getSubtotal();
   const freeShippingRemaining = getFreeShippingRemaining();
   const freeShippingProgress = getFreeShippingProgress();
@@ -207,6 +214,38 @@ const Cart = () => {
                   </div>
                 </div>
               ))}
+              {!isShippingInsuranceInCart && shippingInsuranceProduct && (
+                  <div className="pt-2">
+                    <h3 className="text-[14px] md:text-[16px] font-semibold text-black mb-3 pl-[20px]">Don't Risk a Lost Package</h3>
+                    <div className="flex items-center justify-between p-3 border border-gray-200 rounded-[8px] bg-transparent">
+                      <div className="flex items-center gap-3">
+                        <div className="w-[64px] h-[64px] flex-shrink-0 flex items-center justify-center">
+                          {shippingInsuranceProduct.images?.[0]?.url ? (
+                            <img 
+                              src={shippingInsuranceProduct.images[0].url} 
+                              alt={shippingInsuranceProduct.title}
+                              className="w-full h-full object-contain mix-blend-multiply"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gray-100 rounded-md"></div>
+                          )}
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-[13px] text-[#1a1a1a]">{shippingInsuranceProduct.title}</span>
+                          <span className="text-[13px] text-gray-500">{formatPrice(shippingInsuranceProduct.variants[0].price.amount)}</span>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={() => {
+                          addItem(shippingInsuranceProduct, shippingInsuranceProduct.variants[0], 1);
+                        }}
+                        className="px-3 py-1.5 bg-[#D5E5F2] hover:bg-[#c2d6e6] text-black text-[13px] font-medium rounded transition-colors"
+                      >
+                        + Secure It
+                      </button>
+                    </div>
+                  </div>
+                )}
             </div>
 
             {/* Summary */}

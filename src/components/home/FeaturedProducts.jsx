@@ -4,7 +4,8 @@ import ProductCard from "../product/ProductCard";
 import { useFeaturedProductsQuery } from "../../api/woocommerce";
 
 const FeaturedProducts = () => {
-  const { data: products = [], isLoading } = useFeaturedProductsQuery(10);
+  const { data: products = [], isLoading } = useFeaturedProductsQuery(15);
+  const displayProducts = products.filter(p => p.title !== "Shipping Insurance").slice(0, 10);
   const scrollRef = useRef(null);
 
   const scrollLeft = () => {
@@ -95,7 +96,7 @@ const FeaturedProducts = () => {
               </div>
             </div>
           )}
-          {products.map((product, index) => (
+          {displayProducts.map((product, index) => (
             <div key={product.id} className="snap-start shrink-0 carousel-item">
               <ProductCard product={product} />
             </div>
