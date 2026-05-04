@@ -107,6 +107,9 @@ const useCartStore = create((set, get) => ({
           id: `line-${Date.now()}`,
           productId: product.id,
           variantId: variant.id,
+          selectedOptions: Array.isArray(variant.selectedOptions)
+            ? variant.selectedOptions
+            : [],
           handle: product.handle,
           title: product.title,
           variantTitle: variant.title,
