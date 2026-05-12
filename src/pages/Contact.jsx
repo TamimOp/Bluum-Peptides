@@ -1,14 +1,30 @@
 import { useState } from "react";
+import { submitContactForm } from "../api/cf7";
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [status, setStatus] = useState({ state: "idle", message: "" });
 
   const handleChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Handle submission optionally
+    if (status.state === "loading") return;
+    setStatus({ state: "loading", message: "" });
+    try {
+      await submitContactForm(form);
+      setStatus({
+        state: "success",
+        message: "Thanks! Your message has been sent.",
+      });
+      setForm({ name: "", email: "", message: "" });
+    } catch (err) {
+      setStatus({
+        state: "error",
+        message: err.message || "Something went wrong. Please try again.",
+      });
+    }
   };
 
   return (
@@ -49,11 +65,23 @@ const Contact = () => {
           <div className="mt-4 text-center">
             <button
               type="submit"
-              className="px-10 py-3.5 rounded-[9px] bg-bluum-footer text-bluum-text text-[20px] font-semibold hover:brightness-95 transition-all"
+              disabled={status.state === "loading"}
+              className="px-10 py-3.5 rounded-[9px] bg-bluum-footer text-bluum-text text-[20px] font-semibold hover:brightness-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Send message
+              {status.state === "loading" ? "Sending..." : "Send message"}
             </button>
           </div>
+
+          {status.state === "success" && (
+            <p className="text-center text-green-700 text-[16px] mt-2">
+              {status.message}
+            </p>
+          )}
+          {status.state === "error" && (
+            <p className="text-center text-red-700 text-[16px] mt-2">
+              {status.message}
+            </p>
+          )}
         </form>
       </div>
     </div>

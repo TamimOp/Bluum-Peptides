@@ -1,14 +1,29 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import bluumLogo from "../../assets/bluum.svg";
+import { subscribeNewsletter } from "../../api/cf7";
 
 const Footer = () => {
   const [email, setEmail] = useState("");
+  const [status, setStatus] = useState({ state: "idle", message: "" });
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
-    alert(`Subscribed: ${email}`);
-    setEmail("");
+    if (status.state === "loading") return;
+    setStatus({ state: "loading", message: "" });
+    try {
+      await subscribeNewsletter(email);
+      setStatus({
+        state: "success",
+        message: "You have been subscribed to our newsletter.",
+      });
+      setEmail("");
+    } catch (err) {
+      setStatus({
+        state: "error",
+        message: err.message || "Subscription failed. Please try again.",
+      });
+    }
   };
 
   return (
@@ -35,11 +50,13 @@ const Footer = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="E-mail"
                   required
-                  className="w-full bg-transparent border border-[#24201F]/30 rounded-[6px] px-4 py-3.5 text-[16px] text-[#24201F] placeholder-[#24201F]/70 focus:outline-none focus:border-[#24201F]"
+                  disabled={status.state === "loading"}
+                  className="w-full bg-transparent border border-[#24201F]/30 rounded-[6px] px-4 py-3.5 text-[16px] text-[#24201F] placeholder-[#24201F]/70 focus:outline-none focus:border-[#24201F] disabled:opacity-60"
                 />
                 <button
                   type="submit"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#24201F] hover:opacity-75 transition-opacity"
+                  disabled={status.state === "loading"}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#24201F] hover:opacity-75 transition-opacity disabled:opacity-50"
                 >
                   <svg
                     width="6"
@@ -52,6 +69,28 @@ const Footer = () => {
                     <path d="M1 1L5 5L1 9" />
                   </svg>
                 </button>
+                {status.state === "success" && (
+                  <div className="mt-3 flex items-center gap-2 bg-green-100 text-green-800 rounded-[6px] px-3 py-2 text-[14px]">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    <span>{status.message}</span>
+                  </div>
+                )}
+                {status.state === "error" && (
+                  <p className="mt-2 text-red-700 text-[14px]">
+                    {status.message}
+                  </p>
+                )}
               </form>
             </div>
 
