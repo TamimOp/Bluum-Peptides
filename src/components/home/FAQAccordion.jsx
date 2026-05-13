@@ -2,7 +2,7 @@ import { useState } from "react";
 import { faqData } from "../../data/faq";
 
 const FAQAccordion = ({ items = faqData }) => {
-  const [openIndexes, setOpenIndexes] = useState([0]);
+  const [openIndexes, setOpenIndexes] = useState([]);
 
   const toggle = (index) => {
     setOpenIndexes((prev) =>
@@ -11,9 +11,9 @@ const FAQAccordion = ({ items = faqData }) => {
   };
 
   return (
-    <section className="py-20 lg:py-32 bg-[#fffdfb]">
-      <div className="max-w-[1380px] mx-auto px-6 lg:px-10">
-        <div className="flex flex-col lg:flex-row lg:justify-between items-start gap-12 lg:gap-24">
+    <section className="py-10 lg:py-32 bg-[#fffdfb]">
+      <div className="max-w-[1380px] mx-auto px-5 lg:px-10">
+        <div className="flex flex-col lg:flex-row lg:justify-between items-start gap-6 lg:gap-24">
           {/* Left Side: Title */}
           <div className="w-full lg:w-[40%] flex-shrink-0">
             <div className="sticky top-24">
@@ -32,7 +32,7 @@ const FAQAccordion = ({ items = faqData }) => {
           </div>
 
           {/* Right Side: Accordion Items */}
-          <div className="w-full lg:w-[60%] flex flex-col">
+          <div className="w-full lg:w-[60%] flex flex-col px-4 py-1">
             {items.map((item, index) => {
               const isOpen = openIndexes.includes(index);
 
@@ -43,7 +43,7 @@ const FAQAccordion = ({ items = faqData }) => {
                 >
                   <button
                     onClick={() => toggle(index)}
-                    className="w-full py-5 flex items-center gap-6 text-left group"
+                    className="w-full py-5 flex items-center gap-4 text-left group"
                   >
                     <div className="w-[48px] h-[48px] flex-shrink-0 flex items-center justify-center">
                       <div
@@ -69,7 +69,7 @@ const FAQAccordion = ({ items = faqData }) => {
                         </svg>
                       </div>
                     </div>
-                    <span className="text-[24px] md:text-[32px] font-medium tracking-[-0.02em] text-[#24201F] pr-4 flex-1">
+                    <span className="text-[24px] md:text-[32px] font-medium tracking-[-0.02em] leading-[1.05] text-[#24201F] pr-4 flex-1">
                       {item.question}
                     </span>
                   </button>
@@ -80,9 +80,9 @@ const FAQAccordion = ({ items = faqData }) => {
                         : "max-h-0 opacity-0 pb-0"
                     }`}
                   >
-                    <div className="pl-[72px] pr-6">
+                    <div className="pl-12 pr-5 lg:pl-[72px] lg:pr-6">
                       <div
-                        className="text-[18px] md:text-[20px] font-medium text-[#24201F] leading-relaxed faq-answer-content"
+                        className="text-[20px] font-normal text-[#24201F] leading-[1.4] tracking-[-0.2px] faq-answer-content"
                         dangerouslySetInnerHTML={{ __html: item.answer }}
                       />
                     </div>
