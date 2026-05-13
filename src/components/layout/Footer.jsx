@@ -43,7 +43,9 @@ const Footer = () => {
                 />
               </Link>
               <div className="text-[#24201F] leading-relaxed">
-                <p>Stay in the loop on the latest products and discounts.</p>
+                <p className="font-normal">
+                  Stay in the loop on the latest products and discounts.
+                </p>
               </div>
               <form onSubmit={handleSubscribe} className="w-full">
                 <div className="relative">
@@ -164,11 +166,11 @@ const Footer = () => {
               <div className="text-[#24201F] leading-relaxed space-y-4">
                 <div>
                   <p className="font-bold">Phone:</p>
-                  <p className="font-medium">(737) 255-8783</p>
+                  <p className="font-normal">(737) 255-8783</p>
                 </div>
                 <div>
                   <p className="font-bold">Address:</p>
-                  <p className="font-medium">
+                  <p className="font-normal">
                     30 N Gould St Ste N <br />
                     Sheridan, WY 82801
                   </p>
@@ -189,7 +191,9 @@ const Footer = () => {
                 />
               </Link>
               <div className="text-[#24201F] leading-relaxed">
-                <p>Stay in the loop on the latest products and discounts.</p>
+                <p className="font-normal">
+                  Stay in the loop on the latest products and discounts.
+                </p>
               </div>
               <form onSubmit={handleSubscribe} className="w-full max-w-[500px]">
                 <div className="relative">
@@ -319,7 +323,7 @@ const Footer = () => {
               </div>
               <div>
                 <p className="font-bold mb-1">Address:</p>
-                <p className="font-medium">
+                <p className="font-normal">
                   30 N Gould St Ste N <br />
                   Sheridan, WY 82801
                 </p>
