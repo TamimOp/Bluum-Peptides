@@ -34,18 +34,18 @@ const TrustPillars = () => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <section className="py-16 bg-[#fffdfb]">
+    <section className="py-10 lg:py-16 bg-[#fffdfb]">
       <div className="max-w-[1300px] mx-auto px-6 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-8 lg:gap-14 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-2 lg:gap-14 items-stretch">
           {/* Left — Pillar Cards */}
-          <div className="flex flex-col gap-4 lg:gap-5 justify-center py-4">
+          <div className="flex flex-col gap-2 lg:gap-5 justify-center py-4 order-2 lg:order-1">
             {pillars.map((pillar, index) => {
               const isActive = index === activeIndex;
               return (
                 <button
                   key={index}
                   onClick={() => setActiveIndex(index)}
-                  className={`w-full text-left px-8 py-7 md:px-10 md:py-8 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] bg-[#F2F2F2] flex items-start gap-5 hover:bg-[#EBEBEB] ${
+                  className={`w-full text-left px-4 py-4 lg:px-8 lg:py-7 md:px-10 md:py-8 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] bg-[#F2F2F2] flex items-start gap-5 hover:bg-[#EBEBEB] ${
                     isActive
                       ? "rounded-[32px] cursor-default bg-[#EEEDEB]"
                       : "rounded-[40px] cursor-pointer"
@@ -57,13 +57,13 @@ const TrustPillars = () => {
                   <img
                     src={pillar.icon}
                     alt=""
-                    className={`w-[30px] h-[30px] flex-shrink-0 mt-0.5 object-contain transition-opacity duration-500 ${
+                    className={`w-[24px] h-[24px] md:w-[30px] md:h-[30px] flex-shrink-0 mt-0.5 object-contain transition-opacity duration-500 ${
                       isActive ? "opacity-100" : "opacity-[0.45]"
                     }`}
                   />
                   <div className="flex-1">
                     <h3
-                      className={`text-[24px] md:text-[28px] font-semibold tracking-tight transition-colors duration-500 ${
+                      className={`text-[24px] md:text-[28px] font-medium leading-[1.05] tracking-[-0.02em] transition-colors duration-500 ${
                         isActive ? "text-[#24201F]" : "text-[#858381]"
                       }`}
                     >
@@ -77,7 +77,7 @@ const TrustPillars = () => {
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <p className="text-[20px] font-medium text-[#24201F] leading-[1.5] pt-2">
+                        <p className="text-[20px] font-normal text-[#24201F] leading-[1.4] tracking-[-0.2px] pt-2">
                           {pillar.description}
                         </p>
                       </div>
@@ -89,7 +89,7 @@ const TrustPillars = () => {
           </div>
 
           {/* Right — Image */}
-          <div className="relative rounded-[32px] md:rounded-[40px] overflow-hidden bg-[#F5F4F0] aspect-[3/4] w-full">
+          <div className="relative rounded-[32px] md:rounded-[40px] overflow-hidden bg-[#F5F4F0] aspect-[3/4] w-full order-1 lg:order-2">
             {pillars.map((pillar, index) => (
               <img
                 key={index}

@@ -5,7 +5,9 @@ import { useFeaturedProductsQuery } from "../../api/woocommerce";
 
 const FeaturedProducts = () => {
   const { data: products = [], isLoading } = useFeaturedProductsQuery(15);
-  const displayProducts = products.filter(p => p.title !== "Shipping Insurance").slice(0, 10);
+  const displayProducts = products
+    .filter((p) => p.title !== "Shipping Insurance")
+    .slice(0, 10);
   const scrollRef = useRef(null);
 
   const scrollLeft = () => {
@@ -21,7 +23,7 @@ const FeaturedProducts = () => {
   };
 
   return (
-    <section className="py-16 w-full overflow-hidden">
+    <section className="py-10 lg:py-16 w-full overflow-hidden">
       <div className="max-w-[1300px] mx-auto px-6 lg:px-10">
         <div className="flex items-center justify-between mb-10">
           <h2
