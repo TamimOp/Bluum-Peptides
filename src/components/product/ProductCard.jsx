@@ -67,25 +67,55 @@ const ProductCard = ({ product }) => {
             </div>
           )}
 
-          {/* Quick Add Button */}
+          {/* Quick Add Button - mobile circular + desktop quick add */}
           {!isSoldOut && (
-            <div className="absolute bottom-6 right-6 z-10 transition-all duration-300 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 hidden sm:block">
-              <button
-                onClick={handleQuickAdd}
-                className="w-max px-6 py-3 bg-[rgb(200,218,232)] hover:bg-[rgb(200,218,232)]/90 text-[#24201F] text-[18px] font-medium rounded-[9px] shadow-sm flex items-center justify-center transition-colors"
-              >
-                + Quick add
-              </button>
-            </div>
+            <>
+              {/* Mobile small circular button (36x36) */}
+              <div className="absolute bottom-2 right-2 z-10 sm:hidden">
+                <button
+                  onClick={handleQuickAdd}
+                  aria-label={`Quick add ${product.title}`}
+                  className="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-md"
+                >
+                  <svg
+                    role="presentation"
+                    fill="none"
+                    strokeWidth="2"
+                    focusable="false"
+                    width="16"
+                    height="14"
+                    className="icon icon-quick-buy-cart"
+                    viewBox="0 0 16 14"
+                  >
+                    <path
+                      d="M7.75 4.75H2.283a1 1 0 0 0-.97 1.244l1.574 6.25a1 1 0 0 0 .97.756h7.787a1 1 0 0 0 .97-.756l1.573-6.25a1 1 0 0 0-.97-1.244H7.75Zm0 0V1"
+                      stroke="#24201fb3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    ></path>
+                  </svg>
+                </button>
+              </div>
+
+              {/* Desktop quick add */}
+              <div className="absolute bottom-6 right-6 z-10 transition-all duration-300 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 hidden sm:block">
+                <button
+                  onClick={handleQuickAdd}
+                  className="w-max px-6 py-3 bg-[rgb(200,218,232)] hover:bg-[rgb(200,218,232)]/90 text-[#24201F] text-[18px] font-medium rounded-[9px] shadow-sm flex items-center justify-center transition-colors"
+                >
+                  + Quick add
+                </button>
+              </div>
+            </>
           )}
         </div>
 
         {/* Product Info */}
-        <div className="flex flex-col gap-1 items-start">
-          <h3 className="text-[18px] md:text-[20px] leading-[1.5] font-medium text-bluum-text group-hover:underline decoration-bluum-text-muted underline-offset-4">
+        <div className="flex flex-col gap-0.5 md:gap-1 items-start">
+          <h3 className="text-[16px] md:text-[20px] leading-[1.5] font-medium text-bluum-text group-hover:underline decoration-bluum-text-muted underline-offset-4">
             {product.title}
           </h3>
-          <p className="text-[18px] md:text-[20px] leading-[1.5] text-bluum-text">
+          <p className="text-[14px] md:text-[20px] leading-[1.5] text-bluum-text">
             {hasMultiplePrices
               ? `From ${formatPrice(price.amount)}`
               : formatPrice(price.amount)}
