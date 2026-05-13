@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import useUIStore from "../../store/uiStore";
 import { useSearchProductsQuery } from "../../api/woocommerce";
 import { formatPrice } from "../../lib/utils";
+import { lockBodyScroll, unlockBodyScroll } from "../../lib/scrollLock";
 
 const SearchModal = () => {
   const { isSearchOpen, closeSearch } = useUIStore();
@@ -20,6 +21,13 @@ const SearchModal = () => {
       setQuery("");
       setDebouncedQuery("");
     }
+  }, [isSearchOpen]);
+
+  useEffect(() => {
+    if (!isSearchOpen) return;
+
+    lockBodyScroll();
+    return () => unlockBodyScroll();
   }, [isSearchOpen]);
 
   useEffect(() => {

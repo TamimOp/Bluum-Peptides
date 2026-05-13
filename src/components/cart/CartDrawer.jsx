@@ -1,7 +1,9 @@
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useCartStore from "../../store/cartStore";
 import { formatPrice } from "../../lib/utils";
 import { useProductsQuery } from "../../api/woocommerce";
+import { lockBodyScroll, unlockBodyScroll } from "../../lib/scrollLock";
 
 const DiscountIcon = () => (
   <svg
@@ -52,6 +54,13 @@ const CartDrawer = () => {
   const subtotal = getSubtotal();
   const freeShippingProgress = getFreeShippingProgress();
   const freeShippingRemaining = getFreeShippingRemaining();
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    lockBodyScroll();
+    return () => unlockBodyScroll();
+  }, [isOpen]);
 
   const getLinePrice = (item) => parseFloat(item.price) * item.quantity;
   const getLineCompareAtPrice = (item) => {

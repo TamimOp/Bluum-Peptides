@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import popupImage from "../../assets/bluum_popup_mail.png";
 import popupImageMobile from "../../assets/bluum_popup_mail_mobile.jpeg";
 import bluumLogo from "../../assets/bluum.svg";
+import { lockBodyScroll, unlockBodyScroll } from "../../lib/scrollLock";
 
 const NewsletterPopup = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,6 +16,13 @@ const NewsletterPopup = () => {
       return () => clearTimeout(timer);
     }
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    lockBodyScroll();
+    return () => unlockBodyScroll();
+  }, [isOpen]);
 
   const handleClose = () => {
     setIsOpen(false);

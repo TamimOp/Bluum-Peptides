@@ -1,8 +1,17 @@
+import { useEffect } from "react";
 import useUIStore from "../../store/uiStore";
 import bluumLogo from "../../assets/bluum.svg";
+import { lockBodyScroll, unlockBodyScroll } from "../../lib/scrollLock";
 
 const AgeGateModal = () => {
   const { showAgeGate, acceptAgeGate, declineAgeGate } = useUIStore();
+
+  useEffect(() => {
+    if (!showAgeGate) return;
+
+    lockBodyScroll();
+    return () => unlockBodyScroll();
+  }, [showAgeGate]);
 
   if (!showAgeGate) return null;
 
