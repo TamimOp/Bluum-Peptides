@@ -743,11 +743,12 @@ const ProductDetail = () => {
             </div>
 
             {/* Research Use Only */}
-            <div className="bg-[#eaeaea] rounded-[40px] p-10 text-center lg:text-left shadow-[0_22px_45px_#14121114] border border-[rgba(36,33,31,0.08)]">
-              <p className="text-xl font-bold text-[#2F2B28] mb-1 tracking-wide uppercase">
+            <div className="bg-[#eaeaea] rounded-[9px] p-4 text-left shadow-[0_22px_45px_#14121114] border border-[rgba(36,33,31,0.08)]">
+              <p className="text-base font-bold text-[#2F2B28] mb-1 tracking-wide uppercase">
                 RESEARCH USE ONLY
               </p>
-              <p className="text-xl text-[#2F2B28] leading-[1.6] font-medium">
+              <br />
+              <p className="text-base text-[#2F2B28] leading-[1.6] font-medium">
                 These compounds are NOT intended for human consumption, clinical
                 use, or veterinary applications. We are not affiliated with any
                 pharmaceutical companies or their commercial medications. By
@@ -764,12 +765,12 @@ const ProductDetail = () => {
         </div>
 
         {/* About Section */}
-        <div className="mt-20 max-w-[972px] mx-auto pb-10 lg:pb-20">
-          <h2 className="text-[28px] md:text-[48px] font-semibold text-bluum-text mb-6 tracking-tight">
+        <div className="mt-20 max-w-[972px] mx-auto px-4 lg:px8 pb-10 lg:pb-20">
+          <h2 className="text-[28px] md:text-[48px] font-medium text-bluum-text mb-6 tracking-tight">
             About {mergedProduct.title}
           </h2>
           <div
-            className="text-xl text-bluum-text leading-[1.8] font-medium"
+            className="text-[17px] md:text-xl text-bluum-text leading-[1.6] tracking-[-0.01em] font-normal"
             dangerouslySetInnerHTML={{ __html: aboutHtml }}
           />
         </div>
