@@ -60,7 +60,9 @@ const ProductDetail = () => {
 
   // Swipe / slide refs & state (hooks must be before any early returns)
   const touchStartX = useRef(0);
-  const touchDeltaX = useRef(0);
+  const touchStartY = useRef(0);
+  const isHorizontalSwipe = useRef(null);
+  const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const sliderRef = useRef(null);
 
@@ -117,25 +119,43 @@ const ProductDetail = () => {
 
   const handleTouchStart = useCallback((e) => {
     touchStartX.current = e.touches[0].clientX;
-    touchDeltaX.current = 0;
+    touchStartY.current = e.touches[0].clientY;
+    isHorizontalSwipe.current = null;
     setIsDragging(true);
+    setDragOffset(0);
   }, []);
 
   const handleTouchMove = useCallback((e) => {
-    if (!isDragging) return;
-    touchDeltaX.current = e.touches[0].clientX - touchStartX.current;
-  }, [isDragging]);
+    if (!touchStartX.current) return;
+    const deltaX = e.touches[0].clientX - touchStartX.current;
+    const deltaY = e.touches[0].clientY - touchStartY.current;
+
+    if (isHorizontalSwipe.current === null) {
+      isHorizontalSwipe.current = Math.abs(deltaX) > Math.abs(deltaY);
+    }
+
+    if (isHorizontalSwipe.current) {
+      // Prevent browser default vertical scroll/bounce during horizontal drag
+      if (e.cancelable) e.preventDefault();
+      setDragOffset(deltaX);
+    }
+  }, []);
 
   const handleTouchEnd = useCallback(() => {
     setIsDragging(false);
     const threshold = 50;
-    if (touchDeltaX.current < -threshold) {
-      setSelectedImage((prev) => Math.min(prev + 1, totalImages - 1));
-    } else if (touchDeltaX.current > threshold) {
-      setSelectedImage((prev) => Math.max(prev - 1, 0));
+    if (isHorizontalSwipe.current) {
+      if (dragOffset < -threshold) {
+        setSelectedImage((prev) => Math.min(prev + 1, totalImages - 1));
+      } else if (dragOffset > threshold) {
+        setSelectedImage((prev) => Math.max(prev - 1, 0));
+      }
     }
-    touchDeltaX.current = 0;
-  }, [totalImages]);
+    setDragOffset(0);
+    touchStartX.current = 0;
+    touchStartY.current = 0;
+    isHorizontalSwipe.current = null;
+  }, [dragOffset, totalImages]);
 
   const goToSlide = useCallback((index) => {
     setSelectedImage(index);
@@ -148,6 +168,21 @@ const ProductDetail = () => {
   const goToNextSlide = useCallback(() => {
     setSelectedImage((prev) => Math.min(prev + 1, totalImages - 1));
   }, [totalImages]);
+
+  const getDragStyle = () => {
+    let offset = dragOffset;
+    if (selectedImage === 0 && offset > 0) {
+      offset = Math.pow(offset, 0.85);
+    } else if (selectedImage === totalImages - 1 && offset < 0) {
+      offset = -Math.pow(-offset, 0.85);
+    }
+    return {
+      transform: `translateX(calc(-${selectedImage * 100}% + ${offset}px))`,
+      transition: isDragging
+        ? "none"
+        : "transform 400ms cubic-bezier(0.25, 1, 0.5, 1)",
+    };
+  };
 
   const aboutHtml = useMemo(() => {
     const rawHtml = mergedProduct?.descriptionHtml || "";
@@ -417,31 +452,28 @@ const ProductDetail = () => {
   return (
     <div className="min-h-screen">
       {/* Product Content */}
-      <div className="max-w-[1460px] mx-auto px-6 lg:px-20 pt-0 pb-10 lg:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-24">
+      <div className="max-w-[1460px] mx-auto px-5 lg:px-20 pt-0 pb-10 lg:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-24">
           {/* Images — full-width slider on mobile, contained on desktop */}
-          <div className="-mx-6 lg:mx-0">
+          <div className="-mx-5 lg:mx-0">
             <div
               ref={sliderRef}
-              className="relative overflow-hidden bg-bluum-bg-alt lg:rounded-bluum-xl lg:aspect-square"
+              className="relative overflow-hidden bg-bluum-bg-alt aspect-square lg:rounded-bluum-xl"
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
             >
               {/* Slide track */}
-              <div
-                className="flex transition-transform duration-300 ease-out h-full"
-                style={{ transform: `translateX(-${selectedImage * 100}%)` }}
-              >
+              <div className="flex h-full w-full" style={getDragStyle()}>
                 {mergedProduct.images.map((img, i) => (
                   <div
                     key={i}
-                    className="w-full flex-shrink-0 aspect-square"
+                    className="w-full h-full flex-shrink-0 aspect-square"
                   >
                     <img
                       src={img.url}
                       alt={img.altText || mergedProduct.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain bg-white"
                       draggable={false}
                     />
                   </div>
@@ -454,22 +486,44 @@ const ProductDetail = () => {
                   <button
                     onClick={goToPrevSlide}
                     className={`hidden lg:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm items-center justify-center shadow-md hover:bg-white transition-all ${
-                      selectedImage === 0 ? "opacity-0 pointer-events-none" : "opacity-100"
+                      selectedImage === 0
+                        ? "opacity-0 pointer-events-none"
+                        : "opacity-100"
                     }`}
                     aria-label="Previous image"
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <path d="m15 18-6-6 6-6" />
                     </svg>
                   </button>
                   <button
                     onClick={goToNextSlide}
                     className={`hidden lg:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm items-center justify-center shadow-md hover:bg-white transition-all ${
-                      selectedImage === mergedProduct.images.length - 1 ? "opacity-0 pointer-events-none" : "opacity-100"
+                      selectedImage === mergedProduct.images.length - 1
+                        ? "opacity-0 pointer-events-none"
+                        : "opacity-100"
                     }`}
                     aria-label="Next image"
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <path d="m9 18 6-6-6-6" />
                     </svg>
                   </button>
@@ -498,18 +552,18 @@ const ProductDetail = () => {
 
           {/* Product Info */}
           <div className="lg:py-0">
-            <h1 className="text-heading-1 text-bluum-text md:text-[60px]">
+            <h1 className="text-[28px] lg:text-[40px] font-medium text-bluum-text leading-[1.2] tracking-tight">
               {mergedProduct.title}
             </h1>
 
             {/* Lab Badges */}
             {(productMetaBadges.length > 0 || isFetchingProductExtras) && (
-              <div className="flex flex-wrap gap-2 mt-[16px] mb-[16px]">
+              <div className="flex flex-nowrap overflow-x-auto gap-1.5 mt-[16px] mb-[16px] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {productMetaBadges.length > 0
                   ? productMetaBadges.map((badge) => (
                       <span
                         key={badge.key}
-                        className="inline-flex items-center gap-[5px] px-[7px] py-[3px] rounded-full bg-[#eaeaea] text-[11px] font-medium text-bluum-text"
+                        className="flex-shrink-0 inline-flex items-center gap-[5px] px-[7px] py-[3px] rounded-full bg-[#eaeaea] text-[11px] font-medium text-bluum-text"
                       >
                         <img
                           src={badge.icon}
@@ -523,7 +577,7 @@ const ProductDetail = () => {
                   : [1, 2, 3].map((pill) => (
                       <span
                         key={`badge-skeleton-${pill}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2]"
+                        className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f2f2f2]"
                       >
                         <span className="w-[13px] h-[13px] rounded-full bg-black/10 animate-pulse" />
                         <span className="h-[11px] w-[120px] rounded bg-black/10 animate-pulse" />
