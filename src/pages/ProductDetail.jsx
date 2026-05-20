@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef, useCallback } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
 import {
   useProductBySlugQuery,
@@ -58,6 +58,12 @@ const ProductDetail = () => {
   const [selectedBundle, setSelectedBundle] = useState(0);
   const [bundleQuantity, setBundleQuantity] = useState(BUNDLES[0].qty);
 
+  // Swipe / slide refs & state (hooks must be before any early returns)
+  const touchStartX = useRef(0);
+  const touchDeltaX = useRef(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const sliderRef = useRef(null);
+
   const mergedProduct = useMemo(() => {
     if (!product) return null;
 
@@ -105,6 +111,43 @@ const ProductDetail = () => {
           : baseProduct.customFields,
     };
   }, [product, productExtras, productVariationDetails]);
+
+  // Slider helpers (placed after mergedProduct so totalImages resolves)
+  const totalImages = mergedProduct?.images?.length || 0;
+
+  const handleTouchStart = useCallback((e) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchDeltaX.current = 0;
+    setIsDragging(true);
+  }, []);
+
+  const handleTouchMove = useCallback((e) => {
+    if (!isDragging) return;
+    touchDeltaX.current = e.touches[0].clientX - touchStartX.current;
+  }, [isDragging]);
+
+  const handleTouchEnd = useCallback(() => {
+    setIsDragging(false);
+    const threshold = 50;
+    if (touchDeltaX.current < -threshold) {
+      setSelectedImage((prev) => Math.min(prev + 1, totalImages - 1));
+    } else if (touchDeltaX.current > threshold) {
+      setSelectedImage((prev) => Math.max(prev - 1, 0));
+    }
+    touchDeltaX.current = 0;
+  }, [totalImages]);
+
+  const goToSlide = useCallback((index) => {
+    setSelectedImage(index);
+  }, []);
+
+  const goToPrevSlide = useCallback(() => {
+    setSelectedImage((prev) => Math.max(prev - 1, 0));
+  }, []);
+
+  const goToNextSlide = useCallback(() => {
+    setSelectedImage((prev) => Math.min(prev + 1, totalImages - 1));
+  }, [totalImages]);
 
   const aboutHtml = useMemo(() => {
     const rawHtml = mergedProduct?.descriptionHtml || "";
@@ -374,41 +417,83 @@ const ProductDetail = () => {
   return (
     <div className="min-h-screen">
       {/* Product Content */}
-      <div className="max-w-[1460px] mx-auto px-6 lg:px-20 py-10 lg:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
-          {/* Images */}
-          <div>
-            <div className="aspect-square rounded-bluum-xl overflow-hidden bg-bluum-bg-alt mb-3">
-              <img
-                src={mergedProduct.images[selectedImage]?.url}
-                alt={
-                  mergedProduct.images[selectedImage]?.altText ||
-                  mergedProduct.title
-                }
-                className="w-full h-full object-cover"
-              />
-            </div>
-            {mergedProduct.images.length > 1 && (
-              <div className="flex gap-2">
+      <div className="max-w-[1460px] mx-auto px-6 lg:px-20 pt-0 pb-10 lg:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-24">
+          {/* Images — full-width slider on mobile, contained on desktop */}
+          <div className="-mx-6 lg:mx-0">
+            <div
+              ref={sliderRef}
+              className="relative overflow-hidden bg-bluum-bg-alt lg:rounded-bluum-xl lg:aspect-square"
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+            >
+              {/* Slide track */}
+              <div
+                className="flex transition-transform duration-300 ease-out h-full"
+                style={{ transform: `translateX(-${selectedImage * 100}%)` }}
+              >
                 {mergedProduct.images.map((img, i) => (
-                  <button
+                  <div
                     key={i}
-                    onClick={() => setSelectedImage(i)}
-                    className={`w-20 h-20 rounded-bluum overflow-hidden border-2 transition-colors ${
-                      i === selectedImage
-                        ? "border-bluum-text"
-                        : "border-transparent hover:border-bluum-border"
-                    }`}
+                    className="w-full flex-shrink-0 aspect-square"
                   >
                     <img
                       src={img.url}
-                      alt={img.altText}
+                      alt={img.altText || mergedProduct.title}
                       className="w-full h-full object-cover"
+                      draggable={false}
                     />
-                  </button>
+                  </div>
                 ))}
               </div>
-            )}
+
+              {/* Desktop arrow buttons */}
+              {mergedProduct.images.length > 1 && (
+                <>
+                  <button
+                    onClick={goToPrevSlide}
+                    className={`hidden lg:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm items-center justify-center shadow-md hover:bg-white transition-all ${
+                      selectedImage === 0 ? "opacity-0 pointer-events-none" : "opacity-100"
+                    }`}
+                    aria-label="Previous image"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={goToNextSlide}
+                    className={`hidden lg:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm items-center justify-center shadow-md hover:bg-white transition-all ${
+                      selectedImage === mergedProduct.images.length - 1 ? "opacity-0 pointer-events-none" : "opacity-100"
+                    }`}
+                    aria-label="Next image"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                </>
+              )}
+
+              {/* Dot indicators */}
+              {mergedProduct.images.length > 1 && (
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                  {mergedProduct.images.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => goToSlide(i)}
+                      className={`rounded-full transition-all duration-200 ${
+                        i === selectedImage
+                          ? "w-6 h-2 bg-white"
+                          : "w-2 h-2 bg-white/50 hover:bg-white/70"
+                      }`}
+                      aria-label={`Go to image ${i + 1}`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Product Info */}
