@@ -558,18 +558,18 @@ const ProductDetail = () => {
 
             {/* Lab Badges */}
             {(productMetaBadges.length > 0 || isFetchingProductExtras) && (
-              <div className="flex flex-nowrap overflow-x-auto gap-1.5 mt-[16px] mb-[16px] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+              <div className="flex flex-nowrap lg:flex-wrap gap-1 lg:gap-2 mt-[16px] mb-[16px] overflow-x-auto lg:overflow-x-visible [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden justify-between lg:justify-start">
                 {productMetaBadges.length > 0
                   ? productMetaBadges.map((badge) => (
                       <span
                         key={badge.key}
-                        className="flex-shrink-0 inline-flex items-center gap-[5px] px-[7px] py-[3px] rounded-full bg-[#eaeaea] text-[11px] font-medium text-bluum-text"
+                        className="flex-shrink-0 lg:flex-shrink inline-flex items-center gap-[4px] px-[6px] py-[2px] rounded-full bg-[#eaeaea] text-[10px] md:text-[11px] font-medium text-bluum-text whitespace-nowrap"
                       >
                         <img
                           src={badge.icon}
                           alt=""
                           aria-hidden="true"
-                          className="w-[13px] h-[13px] object-contain"
+                          className="w-[11px] h-[11px] lg:w-[13px] lg:h-[13px] object-contain"
                         />
                         {badge.text}
                       </span>
@@ -589,7 +589,7 @@ const ProductDetail = () => {
             {/* Variant Selector */}
             {hasVariantSelector && (
               <div className="mb-6 mt-6">
-                <p className="text-xl text-bluum-text mb-2 font-medium">
+                <p className="text-sm md:text-xl text-bluum-text mb-2 font-medium">
                   Size: {variant.title}
                 </p>
                 <div className="flex gap-2">
@@ -597,7 +597,7 @@ const ProductDetail = () => {
                     <button
                       key={v.id}
                       onClick={() => setSelectedVariant(i)}
-                      className={`px-6 py-2.5 rounded-[9px] border-2 text-[20px] leading-[1.2] transition-all ${
+                      className={`px-4 md:px-6 py-2 md:py-2.5 rounded-[9px] border-2 text-base md:text-[20px] leading-[1.2] transition-all ${
                         i === selectedVariant
                           ? "border-[#111] bg-[#f9f9f9] text-[#111]"
                           : "border-[#eaeaea] bg-[#ffffff] text-[#666] hover:border-[#ccc]"
@@ -718,7 +718,7 @@ const ProductDetail = () => {
             <button
               onClick={handleAddToCart}
               disabled={!variant.availableForSale}
-              className="w-full py-[18px] rounded-[8px] bg-[#C8DAE8] text-bluum-text font-semibold text-[20px] hover:bg-[#b0c8db] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed mb-5"
+              className="w-full py-4 md:py-[18px] rounded-[8px] bg-[#C8DAE8] text-bluum-text font-semibold text-base md:text-[20px] hover:bg-[#b0c8db] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed mb-5"
             >
               {variant.availableForSale ? "Add to cart" : "Sold Out"}
             </button>
@@ -733,9 +733,9 @@ const ProductDetail = () => {
                   <img
                     src={g.icon}
                     alt={g.label.replace("\n", " ")}
-                    className="w-12 h-12 object-contain"
+                    className="w-[36px] h-[36px] md:w-12 md:h-12 object-contain"
                   />
-                  <span className="text-[11px] text-center text-[#24201fbf] leading-tight whitespace-pre-line font-medium">
+                  <span className="text-[10px] md:text-[11px] text-center text-[#24201fbf] leading-tight whitespace-pre-line font-medium">
                     {g.label}
                   </span>
                 </div>
