@@ -449,6 +449,10 @@ const ProductDetail = () => {
       .replace(/^./, (str) => str.toUpperCase());
   };
 
+  const specEntries = mergedProduct.specs
+    ? Object.entries(mergedProduct.specs)
+    : [];
+
   return (
     <div className="min-h-screen">
       {/* Product Content */}
@@ -778,29 +782,43 @@ const ProductDetail = () => {
         {/* Chemical Formulation Table */}
         {mergedProduct.specs && Object.keys(mergedProduct.specs).length > 0 && (
           <div className="max-w-[800px] mx-auto">
-            <div className="rounded-[12px] overflow-hidden border border-white">
+            <div className="hidden md:block rounded-[12px] overflow-hidden border border-white">
               <table
                 className="w-full border-collapse"
                 style={{ borderSpacing: 0 }}
               >
                 <tbody>
-                  {Object.entries(mergedProduct.specs).map(
-                    ([key, value], i) => (
-                      <tr
-                        key={key}
-                        className="border-b-2 border-white last:border-0 hover:bg-black/5 transition-colors"
-                      >
-                        <th className="text-left text-[16px] font-semibold text-bluum-text px-[18px] py-[14px] w-[280px] bg-[#C8DAE8] align-top">
-                          {formatSpecLabel(key)}
-                        </th>
-                        <td className="text-[14px] text-bluum-text px-[18px] py-[14px] bg-[#eaeaea] align-top leading-relaxed">
-                          {value}
-                        </td>
-                      </tr>
-                    ),
-                  )}
+                  {specEntries.map(([key, value]) => (
+                    <tr
+                      key={key}
+                      className="border-b-2 border-white last:border-0 hover:bg-black/5 transition-colors"
+                    >
+                      <th className="text-left text-[16px] font-semibold text-bluum-text px-[18px] py-[14px] w-[280px] bg-[#C8DAE8] align-top">
+                        {formatSpecLabel(key)}
+                      </th>
+                      <td className="text-[14px] text-bluum-text px-[18px] py-[14px] bg-[#eaeaea] align-top leading-relaxed">
+                        {value}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
+            </div>
+
+            <div className="md:hidden overflow-hidden rounded-[12px] border border-white">
+              {specEntries.map(([key, value], index) => (
+                <div key={key}>
+                  <div className="bg-[#C8DAE8] px-[18px] py-[14px] text-[16px] font-semibold text-bluum-text">
+                    {formatSpecLabel(key)}
+                  </div>
+                  <div className="bg-[#f8f9fa] px-[18px] py-[14px] text-[14px] leading-relaxed text-bluum-text">
+                    {value}
+                  </div>
+                  {index < specEntries.length - 1 && (
+                    <div className="h-0.5 bg-white" />
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         )}
