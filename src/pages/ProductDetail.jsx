@@ -867,7 +867,7 @@ const ProductDetail = () => {
       </div>
 
       {/* FAQ */}
-      <FAQAccordion />
+      <FAQAccordion titleClassName="!text-[32px] md:!text-[48px]" />
     </div>
   );
 };

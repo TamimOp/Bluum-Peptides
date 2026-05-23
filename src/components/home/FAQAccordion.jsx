@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { faqData } from "../../data/faq";
 
-const FAQAccordion = ({ items = faqData }) => {
+const FAQAccordion = ({ items = faqData, titleClassName = "" }) => {
   const [openIndexes, setOpenIndexes] = useState([]);
 
   const toggle = (index) => {
@@ -17,7 +17,9 @@ const FAQAccordion = ({ items = faqData }) => {
           {/* Left Side: Title */}
           <div className="w-full lg:w-[40%] flex-shrink-0">
             <div className="sticky top-24">
-              <h2 className="text-[44px] md:text-[60px] leading-[1.05] tracking-[-0.02em] font-medium text-[#24201F]">
+              <h2
+                className={`text-[44px] md:text-[60px] leading-[1.05] tracking-[-0.02em] font-medium text-[#24201F] ${titleClassName}`}
+              >
                 You{" "}
                 <span className="font-['Libre_Baskerville'] italic font-normal">
                   ask,
