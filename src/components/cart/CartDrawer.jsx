@@ -170,15 +170,15 @@ const CartDrawer = () => {
                 </button>
               </div>
 
-              <div className="flex flex-col gap-[14px]">
+              <div className="flex flex-col gap-3 md:gap-[14px]">
                 <div className="flex items-center justify-center gap-2">
-                  <span className="w-7 h-7 bg-[#D5E5F2] rounded-full flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 md:w-7 md:h-7 bg-[#D5E5F2] rounded-full flex items-center justify-center shrink-0">
                     <svg
                       viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
+                      width="14"
+                      height="14"
                       role="presentation"
-                      className="text-black"
+                      className="text-black md:w-4 md:h-4"
                     >
                       <path
                         d="M3 6h11v9H3zM14 10h4.586a1 1 0 0 1 .707.293l2.414 2.414A1 1 0 0 1 22 13.414V15h-4"
@@ -206,7 +206,7 @@ const CartDrawer = () => {
                       />
                     </svg>
                   </span>
-                  <p className="text-[16px] text-black">
+                  <p className="text-[14px] md:text-[16px] text-black leading-[1.35] md:leading-normal">
                     {freeShippingRemaining > 0 ? (
                       <>
                         Add{" "}
@@ -233,10 +233,13 @@ const CartDrawer = () => {
               <hr className="border-t border-gray-200" />
             </div>
 
-            <div className="flex-1 overflow-y-auto px-8 py-6">
-              <div className="space-y-6">
+            <div className="flex-1 overflow-y-auto px-5 md:px-8 py-4 md:py-6">
+              <div className="space-y-4 md:space-y-6">
                 {items.map((item) => (
-                  <div key={item.id} className="flex gap-4 items-start pb-4">
+                  <div
+                    key={item.id}
+                    className="flex gap-3 md:gap-4 items-start pb-3 md:pb-4"
+                  >
                     <Link
                       to={`/products/${item.handle}`}
                       onClick={closeCart}
@@ -245,37 +248,37 @@ const CartDrawer = () => {
                       <img
                         src={item.image}
                         alt={item.title}
-                        className="w-[96px] h-[96px] object-cover rounded p-1 mix-blend-multiply"
+                        className="w-[84px] h-[84px] md:w-[96px] md:h-[96px] object-cover rounded p-1 mix-blend-multiply"
                       />
                     </Link>
-                    <div className="flex-1 min-w-0 pt-1">
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="flex flex-col gap-[4px]">
+                    <div className="flex-1 min-w-0 pt-0.5 md:pt-1">
+                      <div className="flex justify-between items-start gap-3 md:gap-4">
+                        <div className="flex flex-col gap-[3px] md:gap-[4px]">
                           <Link
                             to={`/products/${item.handle}`}
                             onClick={closeCart}
-                            className="text-[20px] font-bold text-black uppercase block leading-tight hover:opacity-80 transition-opacity"
+                            className="text-[16px] md:text-[20px] font-bold text-black uppercase block leading-tight hover:opacity-80 transition-opacity"
                           >
                             {item.title}
                           </Link>
                           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-tight text-[#24201f]">
-                            <p className="text-[20px] font-medium text-[#24201f]">
+                            <p className="text-[16px] md:text-[20px] font-medium text-[#24201f]">
                               {formatPrice(getLinePrice(item))}
                             </p>
                             {getLineCompareAtPrice(item) >
                               getLinePrice(item) && (
-                              <p className="text-[16px] text-[#a1a1a1] line-through font-medium">
+                              <p className="text-[13px] md:text-[16px] text-[#a1a1a1] line-through font-medium">
                                 {formatPrice(getLineCompareAtPrice(item))}
                               </p>
                             )}
                           </div>
-                          <p className="text-[18px] leading-tight text-[#24201f] mt-0">
+                          <p className="text-[14px] md:text-[18px] leading-tight text-[#24201f] mt-0">
                             {item.variantTitle}
                           </p>
                           {item.bundleLabel &&
                             getLineCompareAtPrice(item) >
                               getLinePrice(item) && (
-                              <p className="inline-flex items-center gap-1.5 rounded-full bg-[#24201f0d] px-3.5 py-[6px] text-[16px] font-bold text-[#24201f] w-fit mt-1 leading-none">
+                              <p className="inline-flex items-center gap-1.5 rounded-full bg-[#24201f0d] px-3 md:px-3.5 py-1.5 md:py-[6px] text-[13px] md:text-[16px] font-bold text-[#24201f] w-fit mt-1 leading-none">
                                 <DiscountIcon />
                                 <span>
                                   {item.bundleLabel} (-
@@ -288,7 +291,7 @@ const CartDrawer = () => {
                               </p>
                             )}
                         </div>
-                        <div className="flex flex-col items-center gap-2">
+                        <div className="flex flex-col items-center gap-1.5 md:gap-2">
                           <input
                             type="number"
                             min="1"
@@ -301,12 +304,12 @@ const CartDrawer = () => {
                                 updateQuantity(item.id, val);
                               }
                             }}
-                            className="w-[48px] h-[43px] border border-gray-300 rounded-lg text-center text-[15px] text-black mb-1 focus:outline-none focus:border-black appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                            className="w-[44px] h-[40px] md:w-[48px] md:h-[43px] border border-gray-300 rounded-lg text-center text-[14px] md:text-[15px] text-black mb-1 focus:outline-none focus:border-black appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             aria-label="Change quantity"
                           />
                           <button
                             onClick={() => removeItem(item.id)}
-                            className="text-[16px] text-black underline underline-offset-[3px] hover:opacity-70 transition-opacity"
+                            className="text-[14px] md:text-[16px] text-black underline underline-offset-[3px] hover:opacity-70 transition-opacity"
                             aria-label={`Remove ${item.title}`}
                           >
                             Remove
@@ -317,13 +320,13 @@ const CartDrawer = () => {
                   </div>
                 ))}
                 {!isShippingInsuranceInCart && shippingInsuranceProduct && (
-                  <div className="pt-2">
-                    <h3 className="text-[14px] md:text-[16px] font-semibold text-black mb-3 pl-[20px]">
+                  <div className="pt-1 md:pt-2">
+                    <h3 className="text-[13px] md:text-[16px] font-semibold text-black mb-2 md:mb-3 pl-[16px] md:pl-[20px]">
                       Don't Risk a Lost Package
                     </h3>
-                    <div className="flex items-center justify-between px-[14px] py-[10px] border border-[#c5c8d1] rounded-[8px] bg-transparent">
-                      <div className="flex items-center gap-3">
-                        <div className="w-[64px] h-[64px] flex-shrink-0 flex items-center justify-center">
+                    <div className="flex items-center justify-between px-3 md:px-[14px] py-2 md:py-[10px] border border-[#c5c8d1] rounded-[8px] bg-transparent">
+                      <div className="flex items-center gap-2.5 md:gap-3">
+                        <div className="w-[52px] h-[52px] md:w-[64px] md:h-[64px] flex-shrink-0 flex items-center justify-center">
                           {shippingInsuranceProduct.images?.[0]?.url ? (
                             <img
                               src={shippingInsuranceProduct.images[0].url}
@@ -335,10 +338,10 @@ const CartDrawer = () => {
                           )}
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-[13px] text-[#1a1a1a]">
+                          <span className="text-[12px] md:text-[13px] text-[#1a1a1a]">
                             {shippingInsuranceProduct.title}
                           </span>
-                          <span className="text-[13px] text-gray-500">
+                          <span className="text-[12px] md:text-[13px] text-gray-500">
                             {formatPrice(
                               shippingInsuranceProduct.variants[0].price.amount,
                             )}
@@ -353,7 +356,7 @@ const CartDrawer = () => {
                             1,
                           );
                         }}
-                        className="px-3 py-1.5 bg-[#D5E5F2] hover:bg-[#c2d6e6] text-black text-[13px] font-medium rounded transition-colors"
+                        className="px-2.5 py-1.5 bg-[#D5E5F2] hover:bg-[#c2d6e6] text-black text-[12px] md:text-[13px] font-medium rounded transition-colors"
                       >
                         + Secure It
                       </button>
@@ -363,13 +366,13 @@ const CartDrawer = () => {
               </div>
             </div>
 
-            <div className="px-8 py-6 bg-[#fffdfa] flex-shrink-0 border-t border-gray-200">
-              <div className="flex flex-col gap-5">
+            <div className="px-5 py-4 md:px-8 md:py-6 bg-[#fffdfa] flex-shrink-0 border-t border-gray-200">
+              <div className="flex flex-col gap-4 md:gap-5">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[24px] font-semibold text-black tracking-tight leading-none h5 m-0">
+                  <span className="text-[20px] md:text-[24px] font-semibold text-black tracking-tight leading-none h5 m-0">
                     Total
                   </span>
-                  <span className="text-[24px] font-semibold text-black tracking-tight leading-none h5 m-0">
+                  <span className="text-[20px] md:text-[24px] font-semibold text-black tracking-tight leading-none h5 m-0">
                     {formatPrice(subtotal)} USD
                   </span>
                 </div>
@@ -377,7 +380,7 @@ const CartDrawer = () => {
                 <form
                   action="/cart"
                   method="POST"
-                  className="flex flex-col gap-4"
+                  className="flex flex-col gap-3 md:gap-4"
                 >
                   <label className="flex items-start gap-[10px] cursor-pointer group shrink-0">
                     <div className="pt-[3px] shrink-0">
@@ -388,7 +391,7 @@ const CartDrawer = () => {
                         defaultChecked
                       />
                     </div>
-                    <span className="text-[16px] text-[#24201F] font-normal leading-[1.5] pr-1">
+                    <span className="text-[14px] md:text-[16px] text-[#24201F] font-normal leading-[1.35] md:leading-[1.5] pr-1">
                       I acknowledge that all products in this order are intended
                       for laboratory research purposes only, are not for human
                       or animal consumption, and I agree to the{" "}
@@ -411,19 +414,19 @@ const CartDrawer = () => {
                     </span>
                   </label>
 
-                  <p className="text-[16px] text-[#24201F] font-normal leading-[1.5]">
+                  <p className="text-[14px] md:text-[16px] text-[#24201F] font-normal leading-[1.4] md:leading-[1.5]">
                     Proceed to secure checkout. You can complete your purchase
                     as a guest — signing in is optional.
                   </p>
 
-                  <div className="mt-2 w-full">
+                  <div className="mt-1 md:mt-2 w-full">
                     <button
                       type="button"
                       onClick={() => {
                         closeCart();
                         navigate("/checkout");
                       }}
-                      className="flex w-full py-[16px] rounded-bluum bg-[#D5E5F2] hover:bg-[#c2d6e6] text-black text-center font-medium text-[20px] items-center justify-center gap-2 transition-colors border-none cursor-pointer"
+                      className="flex w-full py-3 md:py-[16px] rounded-bluum bg-[#D5E5F2] hover:bg-[#c2d6e6] text-black text-center font-medium text-[16px] md:text-[20px] items-center justify-center gap-2 transition-colors border-none cursor-pointer"
                     >
                       <svg
                         role="presentation"
@@ -453,15 +456,16 @@ const CartDrawer = () => {
                   </div>
                 </form>
 
-                <div className="flex justify-center pt-1">
-                  <div className="flex items-center gap-2 text-[15px] text-black font-normal">
+                <div className="flex justify-center pt-0 md:pt-1">
+                  <div className="flex items-center gap-2 text-[13px] md:text-[15px] text-black font-normal">
                     <svg
                       role="presentation"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="1.4"
-                      width="19"
-                      height="19"
+                      width="17"
+                      height="17"
+                      className="md:w-[19px] md:h-[19px]"
                       viewBox="0 0 24 24"
                     >
                       <path
