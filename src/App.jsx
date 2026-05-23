@@ -1,5 +1,5 @@
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
-import { useEffect } from "react";
 
 // Layout
 import AnnouncementBar from "./components/layout/AnnouncementBar";
@@ -15,25 +15,25 @@ import CartDrawer from "./components/cart/CartDrawer";
 import NewsletterPopup from "./components/modals/NewsletterPopup";
 
 // Pages
-import Home from "./pages/Home";
-import Shop from "./pages/Shop";
-import ProductDetail from "./pages/ProductDetail";
-import Cart from "./pages/Cart";
-import Checkout from "./pages/Checkout";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import Search from "./pages/Search";
-import Track from "./pages/Track";
+const Home = lazy(() => import("./pages/Home"));
+const Shop = lazy(() => import("./pages/Shop"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Search = lazy(() => import("./pages/Search"));
+const Track = lazy(() => import("./pages/Track"));
 
 // Account
-import Login from "./pages/account/Login";
-import Register from "./pages/account/Register";
-import Dashboard from "./pages/account/Dashboard";
-import OrderDetail from "./pages/account/OrderDetail";
+const Login = lazy(() => import("./pages/account/Login"));
+const Register = lazy(() => import("./pages/account/Register"));
+const Dashboard = lazy(() => import("./pages/account/Dashboard"));
+const OrderDetail = lazy(() => import("./pages/account/OrderDetail"));
 
 // Policies
-import PolicyPage from "./pages/policies/PolicyPage";
-import StaticPage from "./pages/policies/StaticPage";
+const PolicyPage = lazy(() => import("./pages/policies/PolicyPage"));
+const StaticPage = lazy(() => import("./pages/policies/StaticPage"));
 
 // Scroll to top on route change
 function ScrollToTop() {
@@ -63,69 +63,82 @@ function App() {
 
       {/* Main Content */}
       <main className="flex-1">
-        <Routes>
-          {/* Public Pages */}
-          <Route path="/" element={<Home />} />
-          <Route path="/shop" element={<Shop />} />
-          <Route path="/products/:slug" element={<ProductDetail />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/search" element={<Search />} />
-          <Route path="/track" element={<Track />} />
+        <Suspense
+          fallback={
+            <div className="min-h-[60vh] flex items-center justify-center">
+              <p className="text-sm tracking-[0.18em] uppercase text-bluum-text-secondary">
+                Loading...
+              </p>
+            </div>
+          }
+        >
+          <Routes>
+            {/* Public Pages */}
+            <Route path="/" element={<Home />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/products/:slug" element={<ProductDetail />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/track" element={<Track />} />
 
-          {/* Cart & Checkout */}
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
+            {/* Cart & Checkout */}
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
 
-          {/* Account */}
-          <Route path="/account/login" element={<Login />} />
-          <Route path="/account/register" element={<Register />} />
-          <Route path="/account" element={<Dashboard />} />
-          <Route path="/account/orders/:id" element={<OrderDetail />} />
+            {/* Account */}
+            <Route path="/account/login" element={<Login />} />
+            <Route path="/account/register" element={<Register />} />
+            <Route path="/account" element={<Dashboard />} />
+            <Route path="/account/orders/:id" element={<OrderDetail />} />
 
-          {/* Policies */}
-          <Route path="/policies/:type" element={<PolicyPage />} />
-          <Route
-            path="/privacy-choices"
-            element={<Navigate to="/policies/privacy-policy" replace />}
-          />
-          <Route path="/pages/waiver" element={<StaticPage type="waiver" />} />
-          <Route
-            path="/pages/indemnity-waiver"
-            element={<StaticPage type="waiver" />}
-          />
-          <Route
-            path="/pages/payment-policy"
-            element={<StaticPage type="payment-policy" />}
-          />
-          <Route
-            path="/pages/payment-billing-policy"
-            element={<StaticPage type="payment-policy" />}
-          />
+            {/* Policies */}
+            <Route path="/policies/:type" element={<PolicyPage />} />
+            <Route
+              path="/privacy-choices"
+              element={<Navigate to="/policies/privacy-policy" replace />}
+            />
+            <Route
+              path="/pages/waiver"
+              element={<StaticPage type="waiver" />}
+            />
+            <Route
+              path="/pages/indemnity-waiver"
+              element={<StaticPage type="waiver" />}
+            />
+            <Route
+              path="/pages/payment-policy"
+              element={<StaticPage type="payment-policy" />}
+            />
+            <Route
+              path="/pages/payment-billing-policy"
+              element={<StaticPage type="payment-policy" />}
+            />
 
-          {/* 404 */}
-          <Route
-            path="*"
-            element={
-              <div className="min-h-[60vh] flex items-center justify-center">
-                <div className="text-center">
-                  <h1 className="text-6xl font-bold text-bluum-text mb-4">
-                    404
-                  </h1>
-                  <p className="text-bluum-text-secondary mb-6">
-                    Page not found
-                  </p>
-                  <a
-                    href="/"
-                    className="px-6 py-3 rounded-bluum bg-bluum-text text-white text-sm font-medium hover:bg-bluum-accent-hover transition-colors"
-                  >
-                    Go Home
-                  </a>
+            {/* 404 */}
+            <Route
+              path="*"
+              element={
+                <div className="min-h-[60vh] flex items-center justify-center">
+                  <div className="text-center">
+                    <h1 className="text-6xl font-bold text-bluum-text mb-4">
+                      404
+                    </h1>
+                    <p className="text-bluum-text-secondary mb-6">
+                      Page not found
+                    </p>
+                    <a
+                      href="/"
+                      className="px-6 py-3 rounded-bluum bg-bluum-text text-white text-sm font-medium hover:bg-bluum-accent-hover transition-colors"
+                    >
+                      Go Home
+                    </a>
+                  </div>
                 </div>
-              </div>
-            }
-          />
-        </Routes>
+              }
+            />
+          </Routes>
+        </Suspense>
       </main>
 
       <Footer />

@@ -19,6 +19,17 @@ const proxyToWpPath = (wpPath) => ({
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            return "vendor";
+          }
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     open: true,
