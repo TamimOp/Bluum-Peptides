@@ -383,7 +383,12 @@ const ProductDetail = () => {
       Array.isArray(mergedProduct.variants[0]?.selectedOptions) &&
       mergedProduct.variants[0].selectedOptions.length > 0);
   const relatedProducts = allProducts
-    .filter((p) => p.handle !== mergedProduct.handle && p.availableForSale)
+    .filter(
+      (p) =>
+        p.handle !== mergedProduct.handle &&
+        p.availableForSale &&
+        p.title !== "Shipping Insurance",
+    )
     .slice(0, 4);
   const unitPrice = parseFloat(variant.price.amount);
   const currencyCode = variant.price.currencyCode || "USD";
@@ -825,14 +830,14 @@ const ProductDetail = () => {
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
-          <div className="mt-20 pt-12 border-t border-bluum-border">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-[32px] md:text-[40px] leading-tight tracking-tight font-medium text-bluum-text">
+          <div className="mt-0 md:mt-20 pt-12">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-8">
+              <h2 className="text-[28px] md:text-[40px] leading-tight tracking-tight font-medium text-bluum-text">
                 Related Peptides
               </h2>
               <Link
                 to="/shop"
-                className="group hidden sm:inline-flex items-center justify-center px-[22px] py-[10px] bg-[#EEEDEB] hover:bg-[#E2E1DE] text-[#24201F] rounded-full text-[18px] md:text-[20px] font-medium transition-all"
+                className="group inline-flex w-fit items-center justify-center px-[18px] py-[9px] bg-[#EEEDEB] hover:bg-[#E2E1DE] text-[#24201F] rounded-full text-[16px] md:text-[20px] font-medium transition-all"
               >
                 <span>Shop All Peptides</span>
                 <span className="max-w-0 opacity-0 group-hover:max-w-[20px] group-hover:ml-1.5 group-hover:opacity-100 transition-all duration-300 ease-out flex items-center overflow-hidden">
