@@ -28,7 +28,14 @@ const Navbar = () => {
               className="lg:hidden tap-area p-1 text-bluum-text hover:text-bluum-text-secondary transition-colors flex items-center justify-center"
               aria-label="Open menu"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="12" x2="21" y2="12" />
                 <line x1="3" y1="18" x2="21" y2="18" />
@@ -41,14 +48,36 @@ const Navbar = () => {
               className="sm:hidden tap-area p-1 text-bluum-text hover:text-bluum-text-secondary transition-colors rounded-full hover:bg-bluum-bg-alt flex items-center justify-center"
               aria-label="Search"
             >
-              <svg role="presentation" strokeWidth="2" focusable="false" width="22" height="22" className="icon icon-search" viewBox="0 0 22 22">
-                <circle cx="11" cy="10" r="7" fill="none" stroke="currentColor"></circle>
-                <path d="m16 15 3 3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"></path>
+              <svg
+                role="presentation"
+                strokeWidth="2"
+                focusable="false"
+                width="22"
+                height="22"
+                className="icon icon-search"
+                viewBox="0 0 22 22"
+              >
+                <circle
+                  cx="11"
+                  cy="10"
+                  r="7"
+                  fill="none"
+                  stroke="currentColor"
+                ></circle>
+                <path
+                  d="m16 15 3 3"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                ></path>
               </svg>
             </button>
 
             {/* Desktop Links */}
-            <nav className="hidden lg:flex items-center gap-8" role="navigation">
+            <nav
+              className="hidden lg:flex items-center gap-8"
+              role="navigation"
+            >
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -63,7 +92,10 @@ const Navbar = () => {
 
           {/* Logo Area */}
           <div className="flex items-center justify-center lg:justify-start order-2 lg:order-1">
-            <Link to="/" className="w-[100px] sm:w-[120px] flex-shrink-0 flex items-center">
+            <Link
+              to="/"
+              className="w-[100px] sm:w-[120px] flex-shrink-0 flex items-center"
+            >
               <img
                 src={bluumLogo}
                 alt="Bluum"
@@ -82,9 +114,28 @@ const Navbar = () => {
               className="hidden sm:flex p-1 items-center justify-center text-bluum-text hover:text-bluum-text-secondary transition-colors rounded-full hover:bg-bluum-bg-alt"
               aria-label="Search"
             >
-              <svg role="presentation" strokeWidth="2" focusable="false" width="22" height="22" className="icon icon-search" viewBox="0 0 22 22">
-                <circle cx="11" cy="10" r="7" fill="none" stroke="currentColor"></circle>
-                <path d="m16 15 3 3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"></path>
+              <svg
+                role="presentation"
+                strokeWidth="2"
+                focusable="false"
+                width="22"
+                height="22"
+                className="icon icon-search"
+                viewBox="0 0 22 22"
+              >
+                <circle
+                  cx="11"
+                  cy="10"
+                  r="7"
+                  fill="none"
+                  stroke="currentColor"
+                ></circle>
+                <path
+                  d="m16 15 3 3"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                ></path>
               </svg>
             </button>
 
@@ -94,9 +145,28 @@ const Navbar = () => {
               className="hidden sm:flex p-1 items-center justify-center text-bluum-text hover:text-bluum-text-secondary transition-colors rounded-full hover:bg-bluum-bg-alt"
               aria-label="Account"
             >
-              <svg role="presentation" strokeWidth="2" focusable="false" width="22" height="22" className="icon icon-account" viewBox="0 0 22 22">
-                <circle cx="11" cy="7" r="4" fill="none" stroke="currentColor"></circle>
-                <path d="M3.5 19c1.421-2.974 4.247-5 7.5-5s6.079 2.026 7.5 5" fill="none" stroke="currentColor" strokeLinecap="round"></path>
+              <svg
+                role="presentation"
+                strokeWidth="2"
+                focusable="false"
+                width="22"
+                height="22"
+                className="icon icon-account"
+                viewBox="0 0 22 22"
+              >
+                <circle
+                  cx="11"
+                  cy="7"
+                  r="4"
+                  fill="none"
+                  stroke="currentColor"
+                ></circle>
+                <path
+                  d="M3.5 19c1.421-2.974 4.247-5 7.5-5s6.079 2.026 7.5 5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                ></path>
               </svg>
             </Link>
 
@@ -106,11 +176,25 @@ const Navbar = () => {
               className="relative p-1 flex items-center justify-center text-bluum-text hover:text-bluum-text-secondary transition-colors rounded-full hover:bg-bluum-bg-alt"
               aria-label="Cart"
             >
-              <svg role="presentation" strokeWidth="2" focusable="false" width="22" height="22" className="icon icon-cart" viewBox="0 0 22 22">
-                <path d="M11 7H3.577A2 2 0 0 0 1.64 9.497l2.051 8A2 2 0 0 0 5.63 19H16.37a2 2 0 0 0 1.937-1.503l2.052-8A2 2 0 0 0 18.422 7H11Zm0 0V1" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"></path>
+              <svg
+                role="presentation"
+                strokeWidth="2"
+                focusable="false"
+                width="22"
+                height="22"
+                className="icon icon-cart"
+                viewBox="0 0 22 22"
+              >
+                <path
+                  d="M11 7H3.577A2 2 0 0 0 1.64 9.497l2.051 8A2 2 0 0 0 5.63 19H16.37a2 2 0 0 0 1.937-1.503l2.052-8A2 2 0 0 0 18.422 7H11Zm0 0V1"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                ></path>
               </svg>
               {totalItems > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-bluum-text text-white text-[10px] font-semibold w-[18px] h-[18px] rounded-full flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-0.5 bg-[#c8dae8] text-[#24201f] text-[10px] font-semibold w-[18px] h-[18px] rounded-full flex items-center justify-center">
                   {totalItems}
                 </span>
               )}
