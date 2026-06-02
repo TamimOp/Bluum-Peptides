@@ -10,6 +10,7 @@ import useCartStore from "../store/cartStore";
 import { formatPrice } from "../lib/utils";
 import FAQAccordion from "../components/home/FAQAccordion";
 import ProductCard from "../components/product/ProductCard";
+import LabResults from "../components/product/LabResults";
 
 const BUNDLES = [
   { qty: 1, label: "Buy 1", sub: "Standard", discount: 0, popular: false },
@@ -212,8 +213,8 @@ const ProductDetail = () => {
     }
   }, [mergedProduct?.descriptionHtml, mergedProduct?.title]);
 
-  const productMetaBadges = useMemo(() => {
-    if (!mergedProduct) return [];
+  const pickProductField = useMemo(() => {
+    if (!mergedProduct) return () => "";
 
     const custom =
       mergedProduct.customFields &&
@@ -280,22 +281,29 @@ const ProductDetail = () => {
       return separated[selectedVariant] || separated[0];
     };
 
-    const pickText = (...keys) => {
+    return (...keys) => {
       for (const key of keys) {
         const text = pickVariantValue(source[key]);
         if (text) return text;
       }
       return "";
     };
+  }, [mergedProduct, selectedVariant]);
 
-    const batch = pickText("batchNumber", "batch", "batch_number", "batch_no");
-    const report = pickText(
+  const productMetaBadges = useMemo(() => {
+    const batch = pickProductField(
+      "batchNumber",
+      "batch",
+      "batch_number",
+      "batch_no",
+    );
+    const report = pickProductField(
       "reportNumber",
       "report",
       "report_number",
       "report_no",
     );
-    const testedRaw = pickText(
+    const testedRaw = pickProductField(
       "purity",
       "tested_at",
       "tested",
@@ -348,7 +356,116 @@ const ProductDetail = () => {
     }
 
     return badges;
-  }, [mergedProduct, selectedVariant]);
+  }, [pickProductField]);
+
+  const labResults = useMemo(() => {
+    const stripPrefix = (value, pattern) =>
+      value
+        .replace(pattern, "")
+        .replace(/^[:#\-\s]+/, "")
+        .trim();
+
+    const isUrl = (value) => /^(https?:|\/)/i.test(value);
+
+    const lotRaw = pickProductField(
+      "lot",
+      "lotNumber",
+      "lot_number",
+      "lot_no",
+      "batchNumber",
+      "batch",
+      "batch_number",
+      "batch_no",
+    );
+    const reportRaw = pickProductField(
+      "reportNumber",
+      "report",
+      "report_number",
+      "report_no",
+    );
+    const purityRaw = pickProductField(
+      "purity",
+      "tested_at",
+      "tested",
+      "purity_tested",
+      "test_result",
+    );
+    const date = pickProductField(
+      "date",
+      "test_date",
+      "tested_date",
+      "tested_on",
+      "date_of_analysis",
+      "analysis_date",
+      "report_date",
+    );
+    const lab = pickProductField(
+      "lab",
+      "laboratory",
+      "lab_name",
+      "tested_by",
+      "testing_lab",
+    );
+    const quantity = pickProductField(
+      "quantity",
+      "amount",
+      "content",
+      "fill",
+      "net_quantity",
+    );
+    const coaCandidate = pickProductField(
+      "coa_url",
+      "coaUrl",
+      "coa_link",
+      "certificate_of_analysis",
+      "certificate",
+      "coa_file",
+      "coa_pdf",
+      "report_url",
+      "report_file",
+      "report_link",
+    );
+    const endotoxinCandidate = pickProductField(
+      "endotoxin_url",
+      "endotoxinUrl",
+      "endotoxin_report",
+      "endotoxin_link",
+      "endotoxin",
+    );
+
+    const lot = lotRaw ? stripPrefix(lotRaw, /^(lot|batch)\s*#?/i) : "";
+    const report = reportRaw ? stripPrefix(reportRaw, /^report\s*#?/i) : "";
+    const purity = purityRaw ? stripPrefix(purityRaw, /^tested\s*at/i) : "";
+    const coaUrl = isUrl(coaCandidate) ? coaCandidate : "";
+    const endotoxinUrl = isUrl(endotoxinCandidate) ? endotoxinCandidate : "";
+
+    if (
+      !lot &&
+      !report &&
+      !purity &&
+      !date &&
+      !lab &&
+      !quantity &&
+      !coaUrl &&
+      !endotoxinUrl
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        lot,
+        report,
+        purity,
+        date,
+        lab,
+        quantity,
+        coaUrl,
+        endotoxinUrl,
+        isCurrent: true,
+      },
+    ];
+  }, [pickProductField]);
 
   if (isLoading) {
     return (
@@ -750,6 +867,9 @@ const ProductDetail = () => {
                 </div>
               ))}
             </div>
+
+            {/* Lab Results */}
+            <LabResults entries={labResults} />
 
             {/* Research Use Only */}
             <div className="bg-[#eaeaea] rounded-[9px] p-4 text-left shadow-[0_22px_45px_#14121114] border border-[rgba(36,33,31,0.08)]">
