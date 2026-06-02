@@ -550,66 +550,43 @@ const fetchStoreProducts = async () => {
   return products;
 };
 
-const fetchWordPressProductExtrasById = async (productId) => {
-  if (!productId) return null;
+// Probes a single WordPress REST URL and resolves with normalized extras.
+// Rejects (rather than returning null) on miss so Promise.any skips it and
+// settles on the first endpoint that actually has data.
+const probeWordPressProductExtras = async (url) => {
+  const response = await fetchJsonWithTimeout(url, EXTRAS_FETCH_TIMEOUT_MS);
+  if (!response.ok) throw new Error(`extras request failed: ${response.status}`);
 
-  const restBases = getWordPressRestBases();
-  const endpoints = [`product/${productId}`, `products/${productId}`];
+  const data = await response.json();
+  const entity = Array.isArray(data) ? data[0] : data;
 
-  for (const base of restBases) {
-    for (const endpoint of endpoints) {
-      try {
-        const response = await fetchJsonWithTimeout(
-          `${base}/${endpoint}`,
-          EXTRAS_FETCH_TIMEOUT_MS,
-        );
-        if (!response.ok) continue;
-
-        const data = await response.json();
-        if (data && typeof data === "object") {
-          return extractProductExtras(data);
-        }
-      } catch {
-        continue;
-      }
-    }
+  if (!entity || typeof entity !== "object") {
+    throw new Error("extras response had no entity");
   }
 
-  return null;
+  return extractProductExtras(entity);
 };
 
-const fetchWordPressProductExtrasBySlug = async (slug) => {
-  if (!slug) return null;
-
+const buildWordPressExtrasUrls = ({ productId, slug }) => {
   const restBases = getWordPressRestBases();
-  const encodedSlug = encodeURIComponent(slug);
-  const endpoints = [
-    `product?slug=${encodedSlug}`,
-    `products?slug=${encodedSlug}`,
-  ];
+  const urls = [];
 
-  for (const base of restBases) {
-    for (const endpoint of endpoints) {
-      try {
-        const response = await fetchJsonWithTimeout(
-          `${base}/${endpoint}`,
-          EXTRAS_FETCH_TIMEOUT_MS,
-        );
-        if (!response.ok) continue;
-
-        const data = await response.json();
-        const entity = Array.isArray(data) ? data[0] : data;
-
-        if (entity && typeof entity === "object") {
-          return extractProductExtras(entity);
-        }
-      } catch {
-        continue;
-      }
+  if (slug) {
+    const encodedSlug = encodeURIComponent(slug);
+    for (const base of restBases) {
+      urls.push(`${base}/product?slug=${encodedSlug}`);
+      urls.push(`${base}/products?slug=${encodedSlug}`);
     }
   }
 
-  return null;
+  if (productId) {
+    for (const base of restBases) {
+      urls.push(`${base}/product/${productId}`);
+      urls.push(`${base}/products/${productId}`);
+    }
+  }
+
+  return urls;
 };
 
 const shouldUseWooSource = () => Boolean(WOOCOMMERCE_STORE_API_BASE);
@@ -672,17 +649,13 @@ export const fetchProductVariations = async ({
 export const fetchProductExtras = async ({ productId, slug }) => {
   if (!productId && !slug) return null;
 
+  const urls = buildWordPressExtrasUrls({ productId, slug });
+  if (!urls.length) return null;
+
   try {
-    if (slug) {
-      const extrasBySlug = await fetchWordPressProductExtrasBySlug(slug);
-      if (extrasBySlug) return extrasBySlug;
-    }
-
-    if (productId) {
-      return await fetchWordPressProductExtrasById(productId);
-    }
-
-    return null;
+    // Probe every base/endpoint combination concurrently and settle on the
+    // first that returns data, instead of waiting through them serially.
+    return await Promise.any(urls.map(probeWordPressProductExtras));
   } catch {
     return null;
   }
@@ -745,7 +718,9 @@ export const useProductBySlugQuery = (slug, options = {}) => {
 
 export const useProductExtrasQuery = ({ productId, slug }) => {
   return useQuery({
-    queryKey: ["product-extras", productId, slug],
+    // Key on slug (stable from the route param) so the query fires once and
+    // is not discarded/refetched when productId resolves a moment later.
+    queryKey: ["product-extras", slug || String(productId)],
     queryFn: () => fetchProductExtras({ productId, slug }),
     enabled: Boolean(productId || slug),
     staleTime: 5 * 60 * 1000,

@@ -684,7 +684,7 @@ const ProductDetail = () => {
 
             {/* Lab Badges */}
             {(productMetaBadges.length > 0 || isFetchingProductExtras) && (
-              <div className="flex flex-nowrap lg:flex-wrap gap-1 lg:gap-2 mt-[16px] mb-[16px] overflow-x-auto lg:overflow-x-visible [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden justify-between lg:justify-start">
+              <div className="flex flex-nowrap lg:flex-wrap gap-1 lg:gap-2 mt-[16px] mb-[16px] overflow-x-auto lg:overflow-x-visible [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden justify-start">
                 {productMetaBadges.length > 0
                   ? productMetaBadges.map((badge) => (
                       <span
