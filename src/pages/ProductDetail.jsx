@@ -1,4 +1,4 @@
-import { useMemo, useState, useRef, useCallback } from "react";
+import { useMemo, useState, useRef, useCallback, useEffect } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
 import {
   useProductBySlugQuery,
@@ -67,6 +67,10 @@ const ProductDetail = () => {
   const [isDragging, setIsDragging] = useState(false);
   const sliderRef = useRef(null);
 
+  // Sticky add-to-cart bar — show once the main button scrolls out of view
+  const addToCartRef = useRef(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+
   const mergedProduct = useMemo(() => {
     if (!product) return null;
 
@@ -114,6 +118,23 @@ const ProductDetail = () => {
           : baseProduct.customFields,
     };
   }, [product, productExtras, productVariationDetails]);
+
+  useEffect(() => {
+    const node = addToCartRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowStickyBar(
+          !entry.isIntersecting && entry.boundingClientRect.top < 0,
+        );
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [mergedProduct]);
 
   // Slider helpers (placed after mergedProduct so totalImages resolves)
   const totalImages = mergedProduct?.images?.length || 0;
@@ -575,6 +596,21 @@ const ProductDetail = () => {
     ? Object.entries(mergedProduct.specs)
     : [];
 
+  const stickyVariantButtons = mergedProduct.variants.map((v, i) => (
+    <button
+      key={v.id}
+      onClick={() => setSelectedVariant(i)}
+      disabled={!v.availableForSale}
+      className={`px-4 lg:px-5 py-2 rounded-[9px] border-2 text-sm lg:text-base leading-[1.2] transition-all ${
+        i === selectedVariant
+          ? "border-[#111] bg-[#f9f9f9] text-[#111]"
+          : "border-[#eaeaea] bg-white text-[#666] hover:border-[#ccc]"
+      } ${!v.availableForSale ? "opacity-40 line-through cursor-not-allowed" : ""}`}
+    >
+      {v.title}
+    </button>
+  ));
+
   return (
     <div className="min-h-screen">
       {/* Product Content */}
@@ -842,6 +878,7 @@ const ProductDetail = () => {
 
             {/* Add to Cart */}
             <button
+              ref={addToCartRef}
               onClick={handleAddToCart}
               disabled={!variant.availableForSale}
               className="w-full py-4 md:py-[18px] rounded-[8px] bg-[#C8DAE8] text-bluum-text font-semibold text-base md:text-[20px] hover:bg-[#b0c8db] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed mb-5"
@@ -988,6 +1025,62 @@ const ProductDetail = () => {
 
       {/* FAQ */}
       <FAQAccordion titleClassName="!text-[32px] md:!text-[48px]" />
+
+      {/* Sticky Add to Cart Bar */}
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-40 transition-transform duration-300 ease-out ${
+          showStickyBar ? "translate-y-0" : "translate-y-full"
+        }`}
+      >
+        <div
+          className="bg-white border-t border-[#eaeaea] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] lg:max-w-[800px] lg:mx-auto lg:mb-5 lg:rounded-[16px] lg:border lg:border-[#C8DAE8] lg:shadow-[0_18px_50px_rgba(0,0,0,0.15)]"
+          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        >
+          <div className="px-4 lg:px-5 py-3 lg:py-4">
+            <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6">
+              {/* Desktop: thumbnail + title with variants underneath */}
+              <div className="hidden lg:flex items-center gap-4 min-w-0">
+                {mergedProduct.images?.[0] && (
+                  <img
+                    src={mergedProduct.images[0].url}
+                    alt={mergedProduct.title}
+                    className="w-[80px] h-[80px] flex-shrink-0 object-contain bg-[#f8f9fa] rounded-[10px]"
+                  />
+                )}
+                <div className="flex flex-col gap-2 min-w-0">
+                  <span className="font-semibold text-bluum-text text-[18px] leading-tight truncate">
+                    {mergedProduct.title}
+                  </span>
+                  {hasVariantSelector && (
+                    <div className="flex gap-2">{stickyVariantButtons}</div>
+                  )}
+                </div>
+              </div>
+
+              {/* Mobile: variant selector row */}
+              {hasVariantSelector && (
+                <div className="flex lg:hidden gap-2 justify-center">
+                  {stickyVariantButtons}
+                </div>
+              )}
+
+              {/* Add to Cart */}
+              <button
+                onClick={handleAddToCart}
+                disabled={!variant.availableForSale}
+                className="w-full lg:w-auto lg:ml-auto lg:min-w-[240px] px-6 py-3.5 rounded-[8px] bg-[#C8DAE8] text-bluum-text font-semibold text-base lg:text-[18px] hover:bg-[#b0c8db] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+              >
+                {variant.availableForSale
+                  ? `Add to cart  |  ${formatPrice(
+                      discountedUnitPrice * activeBundleQuantity,
+                      currencyCode,
+                    )}`
+                  : "Sold Out"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
