@@ -55,7 +55,7 @@ const HeroSection = () => {
           <img
             src={homeImage}
             alt="Bluum Peptides Product"
-            className="w-[350px] h-[350px] md:w-full md:h-auto max-h-[400px] sm:max-h-[500px] lg:max-h-[640px] xl:max-h-[720px] rounded-[24px] shadow-sm object-cover mx-auto"
+            className="w-[calc(100vw-40px)] h-[calc(100vw-40px)] md:w-full md:h-auto max-h-[400px] sm:max-h-[500px] lg:max-h-[640px] xl:max-h-[720px] rounded-[24px] shadow-sm object-cover mx-auto"
           />
         </div>
 
